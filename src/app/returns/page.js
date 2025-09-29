@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import { RotateCcw, Package, CreditCard, Clock, CheckCircle, AlertCircle } from 'lucide-react'
@@ -232,18 +233,18 @@ export default function ReturnsPage() {
               Our customer service team is here to help make your return as easy as possible.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <a
+              <Link
                 href="/contact"
                 className="bg-indigo-600 text-white px-6 py-3 rounded-md hover:bg-indigo-700 transition-colors"
               >
                 Contact Support
-              </a>
-              <a
+              </Link>
+              <Link
                 href="/orders"
                 className="border border-indigo-600 text-indigo-600 px-6 py-3 rounded-md hover:bg-indigo-50 transition-colors"
               >
                 View My Orders
-              </a>
+              </Link>
             </div>
           </div>
         </div>
