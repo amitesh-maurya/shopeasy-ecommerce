@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Facebook, Twitter, Instagram, Mail, Phone, MapPin } from 'lucide-react'
+import { Facebook, Twitter, Instagram, Mail } from 'lucide-react'
 
 export default function Footer() {
   return (
@@ -102,19 +102,39 @@ export default function Footer() {
               <Mail className="h-5 w-5 text-indigo-400" />
               <span className="text-gray-300">support.shopeasy@amiteshmaurya.com</span>
             </div>
-            {/* <div className="flex items-center space-x-3">
-              <Phone className="h-5 w-5 text-indigo-400" />
-              <span className="text-gray-300">+1 (555) 123-4567</span>
-            </div>
-            <div className="flex items-center space-x-3">
-              <MapPin className="h-5 w-5 text-indigo-400" />
-              <span className="text-gray-300">123 Commerce St, City, ST 12345</span>
-            </div> */}
+            {/* Developer Info */}
+             <div className="text-center">
+            <p className="text-gray-300 text-sm mb-2">
+              Developed with ❤️ by{' '}
+              <a 
+                href="https://amiteshmaurya.com" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="text-indigo-400 hover:text-indigo-300 font-semibold transition-colors"
+              >
+                Amitesh Maurya
+              </a>
+            </p>
+            <p className="text-gray-400 text-xs">
+              Full-Stack Developer | Visit{' '}
+              <a 
+                href="https://amiteshmaurya.com" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="text-indigo-400 hover:text-indigo-300 underline transition-colors"
+              >
+                amiteshmaurya.com
+              </a>
+              {' '}for more projects
+            </p>
+          </div>
           </div>
         </div>
 
+       
+
         {/* Bottom Bar */}
-        <div className="border-t border-gray-800 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center">
+        <div className="border-t border-gray-800 mt-6 pt-6 flex flex-col md:flex-row justify-between items-center">
           <p className="text-gray-400 text-sm">
             © 2024 ShopEasy. All rights reserved.
           </p>

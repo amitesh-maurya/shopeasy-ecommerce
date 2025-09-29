@@ -114,6 +114,14 @@ npm start
 
 This project is for demonstration purposes.
 
+## 👨‍💻 Developer
+
+**Amitesh Maurya**
+- 🌐 Website: [amiteshmaurya.com](https://amiteshmaurya.com)
+- 📧 Email: support.shopeasy@amiteshmaurya.com
+- 💼 GitHub: [@amitesh-maurya](https://github.com/amitesh-maurya)
+- 🚀 Project Repository: [shopeasy-ecommerce](https://github.com/amitesh-maurya/shopeasy-ecommerce)
+
 ---
 
 Built with ❤️ by [Amitesh Maurya](https://amiteshmaurya.com)

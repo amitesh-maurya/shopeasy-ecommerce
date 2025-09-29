@@ -175,8 +175,6 @@ export default function TermsPage() {
               <p className="text-gray-600 mb-4">If you have questions about these Terms, please contact us:</p>
               <div className="bg-gray-50 p-4 rounded-lg">
                 <p className="text-gray-600"><strong>Email:</strong> legal.shopeasy@amiteshmaurya.com</p>
-                <p className="text-gray-600"><strong>Phone:</strong> +1 (555) 123-4567</p>
-                <p className="text-gray-600"><strong>Address:</strong> 123 Commerce Street, Suite 100, San Francisco, CA 94105</p>
               </div>
             </section>
           </div>
