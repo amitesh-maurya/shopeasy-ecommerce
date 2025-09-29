@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import { Facebook, Twitter, Instagram, Mail } from 'lucide-react'
 
 export default function Footer() {
@@ -8,7 +9,15 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {/* Company Info */}
           <div className="col-span-1 lg:col-span-2">
-            <h3 className="text-2xl font-bold text-indigo-400 mb-4">ShopEasy</h3>
+            <div className="mb-4">
+              <Image 
+                src="/logo-white.svg" 
+                alt="ShopEasy" 
+                width={160}
+                height={40}
+                className="h-8 w-auto"
+              />
+            </div>
             <p className="text-gray-300 mb-4 max-w-md">
               Your one-stop destination for quality products at amazing prices. 
               We bring you the best shopping experience with secure payments 

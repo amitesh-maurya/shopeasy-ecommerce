@@ -4,9 +4,13 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { Star, ShoppingCart } from 'lucide-react'
 import { useCart } from '@/contexts/CartContext'
+import { useState, memo } from 'react'
 
-export default function ProductCard({ product }) {
+const ProductCard = memo(function ProductCard({ product, priority = false }) {
   const { addToCart, loading } = useCart()
+  const [imageLoading, setImageLoading] = useState(true)
+  const [imageError, setImageError] = useState(false)
+  
   const {
     id,
     name,
@@ -21,7 +25,7 @@ export default function ProductCard({ product }) {
 
   // Parse images if it's a JSON string (for MongoDB)
   const productImages = typeof images === 'string' ? JSON.parse(images) : images || []
-  const primaryImage = productImages[0] || '/placeholder-product.jpg'
+  const primaryImage = productImages[0] || '/api/placeholder/300/300'
   
   // Calculate average rating
   const averageRating = reviews.length > 0 
@@ -45,11 +49,23 @@ export default function ProductCard({ product }) {
       <div className="relative">
         <Link href={`/products/${id}`}>
           <div className="aspect-square relative">
+            {imageLoading && (
+              <div className="absolute inset-0 bg-gray-200 animate-pulse rounded-t-lg" />
+            )}
             <Image
-              src={primaryImage}
+              src={imageError ? '/icon.svg' : primaryImage}
               alt={name}
               fill
-              className="object-cover hover:scale-105 transition-transform duration-300"
+              className={`object-cover hover:scale-105 transition-transform duration-300 ${
+                imageLoading ? 'opacity-0' : 'opacity-100'
+              }`}
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
+              priority={priority}
+              onLoad={() => setImageLoading(false)}
+              onError={() => {
+                setImageError(true)
+                setImageLoading(false)
+              }}
             />
           </div>
         </Link>
@@ -145,4 +161,6 @@ export default function ProductCard({ product }) {
       </div>
     </div>
   )
-}
+})
+
+export default ProductCard

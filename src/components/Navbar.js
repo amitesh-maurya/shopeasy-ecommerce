@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { useSession, signIn, signOut } from 'next-auth/react'
 import { ShoppingCart, Search, Menu, X, User, Package } from 'lucide-react'
 import { useCart } from '@/contexts/CartContext'
@@ -17,8 +18,15 @@ export default function Navbar() {
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
           <div className="flex items-center">
-            <Link href="/" className="text-2xl font-bold text-indigo-600">
-              ShopEasy
+            <Link href="/" className="flex items-center">
+              <Image 
+                src="/logo-horizontal.svg" 
+                alt="ShopEasy" 
+                width={160}
+                height={40}
+                className="h-8 w-auto"
+                priority
+              />
             </Link>
           </div>
 
