@@ -2,6 +2,8 @@
 
 A full-featured ecommerce web application built with Next.js, featuring user authentication, product management, shopping cart, and admin dashboard.
 
+**🔗 GitHub Repository**: https://github.com/amitesh-maurya/shopeasy-ecommerce
+
 ## 🚀 Features
 
 - **Product Management**: Browse, search, and filter products by categories
