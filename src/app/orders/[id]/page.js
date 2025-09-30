@@ -5,8 +5,7 @@ import { useParams } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 import Link from 'next/link'
 import Image from 'next/image'
-import Navbar from '@/components/Navbar'
-import Footer from '@/components/Footer'
+
 import { CheckCircle, Package, Truck, Clock } from 'lucide-react'
 
 export default function OrderDetailsPage() {
@@ -69,8 +68,8 @@ export default function OrderDetailsPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50">
-        <Navbar />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+       
+        <div className="max-w-[1400px] mx-auto px-2 sm:px-3 lg:px-4 py-4">
           <div className="animate-pulse">
             <div className="h-8 bg-gray-300 rounded w-64 mb-8"></div>
             <div className="bg-white p-6 rounded-lg shadow">
@@ -83,7 +82,7 @@ export default function OrderDetailsPage() {
             </div>
           </div>
         </div>
-        <Footer />
+        
       </div>
     )
   }
@@ -91,8 +90,8 @@ export default function OrderDetailsPage() {
   if (!order) {
     return (
       <div className="min-h-screen bg-gray-50">
-        <Navbar />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+       
+        <div className="max-w-[1400px] mx-auto px-2 sm:px-3 lg:px-4 py-4">
           <div className="text-center py-16">
             <h1 className="text-2xl font-bold text-gray-900 mb-4">Order Not Found</h1>
             <p className="text-gray-600 mb-8">
@@ -106,22 +105,22 @@ export default function OrderDetailsPage() {
             </Link>
           </div>
         </div>
-        <Footer />
+        
       </div>
     )
   }
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <Navbar />
+     
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-[1400px] mx-auto px-2 sm:px-3 lg:px-4 py-4">
         {/* Success Header */}
         <div className="text-center mb-8">
           <div className="mx-auto w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4">
             <CheckCircle className="h-8 w-8 text-green-600" />
           </div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Order Confirmed!</h1>
+          <h1 className="text-3xl font-bold text-slate-900 mb-2">Order Confirmed!</h1>
           <p className="text-gray-600">
             Thank you for your purchase. Your order has been received and is being processed.
           </p>
@@ -267,7 +266,7 @@ export default function OrderDetailsPage() {
         </div>
       </div>
 
-      <Footer />
+      
     </div>
   )
 }

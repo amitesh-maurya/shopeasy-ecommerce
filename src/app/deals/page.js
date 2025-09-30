@@ -3,8 +3,6 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import Navbar from '@/components/Navbar'
-import Footer from '@/components/Footer'
 import { Percent, Clock, Flame, Gift, Star, ChevronRight, Tag } from 'lucide-react'
 
 export default function DealsPage() {
@@ -73,8 +71,8 @@ export default function DealsPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50">
-        <Navbar />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="animate-pulse">
             <div className="h-8 bg-gray-300 rounded w-48 mb-8"></div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -84,16 +82,16 @@ export default function DealsPage() {
             </div>
           </div>
         </div>
-        <Footer />
+
       </div>
     )
   }
 
   return (
     <div className="min-h-screen bg-gray-50 pt-16">
-      <Navbar />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+      <div className="max-w-[1400px] mx-auto px-2 sm:px-3 lg:px-4 py-4">
         {/* Header */}
         <div className="text-center mb-12">
           <h1 className="text-4xl font-bold text-gray-900 mb-4">
@@ -222,7 +220,7 @@ export default function DealsPage() {
                         src={product.images[0] || '/placeholder-product.jpg'}
                         alt={product.name}
                         fill
-                        className="object-cover group-hover:scale-105 transition-transform duration-300"
+                        className="object-cover transition-transform duration-300"
                       />
                     </div>
                     {product.discount && (
@@ -274,7 +272,7 @@ export default function DealsPage() {
 
         {/* Newsletter Signup */}
         <div className="bg-indigo-50 rounded-lg p-8 text-center">
-          <h2 className="text-2xl font-bold text-gray-900 mb-4">Never Miss a Deal!</h2>
+          <h2 className="text-2xl font-bold text-slate-900 mb-4">Never Miss a Deal!</h2>
           <p className="text-gray-600 mb-6">
             Subscribe to our newsletter and be the first to know about exclusive deals and offers.
           </p>
@@ -291,7 +289,7 @@ export default function DealsPage() {
         </div>
       </div>
 
-      <Footer />
+
     </div>
   )
 }

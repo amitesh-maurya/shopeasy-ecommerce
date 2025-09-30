@@ -1,14 +1,10 @@
 import Link from 'next/link'
-import Navbar from '@/components/Navbar'
-import Footer from '@/components/Footer'
 import { RotateCcw, Package, CreditCard, Clock, CheckCircle, AlertCircle } from 'lucide-react'
 
 export default function ReturnsPage() {
   return (
     <div className="min-h-screen bg-gray-50 pt-16">
-      <Navbar />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="max-w-[1400px] mx-auto px-2 sm:px-3 lg:px-4 py-6">
         <div className="text-center mb-12">
           <h1 className="text-4xl font-bold text-gray-900 mb-4">Returns & Exchanges</h1>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto">
@@ -249,8 +245,6 @@ export default function ReturnsPage() {
           </div>
         </div>
       </div>
-
-      <Footer />
     </div>
   )
 }

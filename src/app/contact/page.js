@@ -1,8 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import Navbar from '@/components/Navbar'
-import Footer from '@/components/Footer'
+
 import { Mail, Clock, Send } from 'lucide-react'
 
 export default function ContactPage() {
@@ -36,17 +35,17 @@ export default function ContactPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 pt-16">
-      <Navbar />
+      
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">Contact Us</h1>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+      <div className="max-w-[1400px] mx-auto px-2 sm:px-3 lg:px-4 py-6">
+        <div className="text-center mb-6">
+          <h1 className="text-3xl font-bold text-gray-900 mb-3">Contact Us</h1>
+          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
             Wed love to hear from you. Send us a message and we all respond as soon as possible.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Contact Information */}
           <div>
             <h2 className="text-2xl font-bold text-gray-900 mb-6">Get in Touch</h2>
@@ -212,7 +211,7 @@ export default function ContactPage() {
         </div>
       </div>
 
-      <Footer />
+     
     </div>
   )
 }

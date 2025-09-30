@@ -1,13 +1,9 @@
 'use client'
-
 import { useState, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
 import Link from 'next/link'
 import Image from 'next/image'
-import Navbar from '@/components/Navbar'
-import Footer from '@/components/Footer'
 import { User, Mail, Calendar, Package, MapPin, Edit } from 'lucide-react'
-
 export default function ProfilePage() {
   const { data: session } = useSession()
   const [userStats, setUserStats] = useState({
@@ -16,13 +12,11 @@ export default function ProfilePage() {
     recentOrders: []
   })
   const [loading, setLoading] = useState(true)
-
   useEffect(() => {
     if (session) {
       fetchUserStats()
     }
   }, [session])
-
   const fetchUserStats = async () => {
     try {
       const response = await fetch('/api/orders')
@@ -31,7 +25,6 @@ export default function ProfilePage() {
         const totalOrders = orders.length
         const totalSpent = orders.reduce((sum, order) => sum + order.total, 0)
         const recentOrders = orders.slice(0, 3)
-        
         setUserStats({
           totalOrders,
           totalSpent,
@@ -44,12 +37,10 @@ export default function ProfilePage() {
       setLoading(false)
     }
   }
-
   if (!session) {
     return (
       <div className="min-h-screen bg-gray-50">
-        <Navbar />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="max-w-[1400px] mx-auto px-2 sm:px-3 lg:px-4 py-4">
           <div className="text-center py-16">
             <h1 className="text-2xl font-bold text-gray-900 mb-4">Sign In Required</h1>
             <p className="text-gray-600 mb-8">Please sign in to view your profile.</p>
@@ -61,16 +52,13 @@ export default function ProfilePage() {
             </Link>
           </div>
         </div>
-        <Footer />
       </div>
     )
   }
-
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50">
-        <Navbar />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="max-w-[1400px] mx-auto px-2 sm:px-3 lg:px-4 py-4">
           <div className="animate-pulse">
             <div className="h-8 bg-gray-300 rounded w-48 mb-8"></div>
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -83,18 +71,13 @@ export default function ProfilePage() {
             </div>
           </div>
         </div>
-        <Footer />
       </div>
     )
   }
-
   return (
     <div className="min-h-screen bg-gray-50 pt-16">
-      <Navbar />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-[1400px] mx-auto px-2 sm:px-3 lg:px-4 py-4">
         <h1 className="text-3xl font-bold text-gray-900 mb-8">My Profile</h1>
-
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Profile Information */}
           <div className="lg:col-span-1">
@@ -123,7 +106,6 @@ export default function ProfilePage() {
                   Edit Profile
                 </button>
               </div>
-
               <div className="mt-6 space-y-4">
                 <div className="flex items-center text-gray-600">
                   <Mail className="h-5 w-5 mr-3" />
@@ -139,7 +121,6 @@ export default function ProfilePage() {
                 </div>
               </div>
             </div>
-
             {/* Account Stats */}
             <div className="bg-white rounded-lg shadow p-6 mt-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">Account Summary</h3>
@@ -159,7 +140,6 @@ export default function ProfilePage() {
               </div>
             </div>
           </div>
-
           {/* Recent Activity */}
           <div className="lg:col-span-2">
             <div className="bg-white rounded-lg shadow p-6">
@@ -172,7 +152,6 @@ export default function ProfilePage() {
                   View All Orders →
                 </Link>
               </div>
-
               {userStats.recentOrders.length === 0 ? (
                 <div className="text-center py-8">
                   <Package className="mx-auto h-12 w-12 text-gray-400 mb-4" />
@@ -210,7 +189,6 @@ export default function ProfilePage() {
                           </span>
                         </div>
                       </div>
-                      
                       <div className="flex items-center justify-between">
                         <p className="text-sm text-gray-600">
                           {order.orderItems.length} item{order.orderItems.length !== 1 ? 's' : ''}
@@ -222,7 +200,6 @@ export default function ProfilePage() {
                           View Details
                         </Link>
                       </div>
-
                       {order.address && (
                         <div className="mt-2 pt-2 border-t border-gray-100">
                           <div className="flex items-center text-sm text-gray-600">
@@ -238,7 +215,6 @@ export default function ProfilePage() {
                 </div>
               )}
             </div>
-
             {/* Quick Actions */}
             <div className="bg-white rounded-lg shadow p-6 mt-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
@@ -269,8 +245,6 @@ export default function ProfilePage() {
           </div>
         </div>
       </div>
-
-      <Footer />
     </div>
   )
 }

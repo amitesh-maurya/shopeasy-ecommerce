@@ -1,13 +1,11 @@
-import Navbar from '@/components/Navbar'
-import Footer from '@/components/Footer'
+
+
 import { Truck, Clock, Globe, Package, Shield, Calculator } from 'lucide-react'
 
 export default function ShippingPage() {
   return (
     <div className="min-h-screen bg-gray-50 pt-16">
-      <Navbar />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="max-w-[1400px] mx-auto px-2 sm:px-3 lg:px-4 py-6">
         <div className="text-center mb-12">
           <h1 className="text-4xl font-bold text-gray-900 mb-4">Shipping Information</h1>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto">
@@ -192,7 +190,7 @@ export default function ShippingPage() {
         </div>
       </div>
 
-      <Footer />
+
     </div>
   )
 }

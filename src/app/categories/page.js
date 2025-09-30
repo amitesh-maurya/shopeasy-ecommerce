@@ -1,702 +1,256 @@
-'use client'
+import Link from 'next/link';
 
-import { useState, useEffect } from 'react'
-import Link from 'next/link'
-import Image from 'next/image'
-import Navbar from '@/components/Navbar'
-import Footer from '@/components/Footer'
-import { 
-  Grid, List, Filter, ChevronRight, Package, TrendingUp, 
-  Search, SlidersHorizontal, Star, ShoppingCart, Heart,
-  Zap, Award, Smartphone, Laptop, Shirt, Home, Gamepad2
-} from 'lucide-react'
+
 
 export default function CategoriesPage() {
-  const [categories, setCategories] = useState([])
-  const [products, setProducts] = useState([])
-  const [selectedCategory, setSelectedCategory] = useState('all')
-  const [viewMode, setViewMode] = useState('grid')
-  const [loading, setLoading] = useState(true)
-  const [searchTerm, setSearchTerm] = useState('')
-  const [sortBy, setSortBy] = useState('name')
-  const [priceRange, setPriceRange] = useState([0, 10000])
-  const [showFilters, setShowFilters] = useState(false)
-
-  // Enhanced categories with icons and descriptions
-  const enhancedCategories = [
+  const categories = [
     {
-      id: 'electronics',
-      name: 'Electronics',
-      description: 'Latest gadgets, smartphones, laptops, and tech accessories',
-      icon: Smartphone,
-      color: 'blue',
-      gradient: 'from-blue-500 to-indigo-600'
+      name: "Electronics",
+      slug: "electronics",
+      description: "Latest gadgets and technology for work and entertainment",
+      productCount: "500+ Products",
+      featured: ["Smartphones", "Laptops", "Smart Watches", "Tablets"],
+      gradient: "from-blue-600 to-indigo-600",
+      textColor: "text-blue-600"
     },
     {
-      id: 'computers',
-      name: 'Computers & Laptops',
-      description: 'High-performance computers, laptops, and accessories',
-      icon: Laptop,
-      color: 'purple',
-      gradient: 'from-purple-500 to-pink-600'
+      name: "Fashion",
+      slug: "fashion", 
+      description: "Trendy clothing and accessories for every style",
+      productCount: "750+ Products",
+      featured: ["Clothing", "Shoes", "Accessories", "Bags"],
+      gradient: "from-pink-600 to-purple-600",
+      textColor: "text-pink-600"
     },
     {
-      id: 'clothing',
-      name: 'Fashion & Clothing',
-      description: 'Trendy clothing, shoes, and fashion accessories',
-      icon: Shirt,
-      color: 'pink',
-      gradient: 'from-pink-500 to-rose-600'
+      name: "Home & Garden",
+      slug: "home-garden",
+      description: "Everything you need for a beautiful home and garden",
+      productCount: "600+ Products",
+      featured: ["Home Decor", "Garden Tools", "Furniture", "Lighting"],
+      gradient: "from-green-600 to-emerald-600",
+      textColor: "text-green-600"
     },
     {
-      id: 'home',
-      name: 'Home & Garden',
-      description: 'Furniture, decor, kitchen essentials, and garden tools',
-      icon: Home,
-      color: 'green',
-      gradient: 'from-green-500 to-emerald-600'
-    },
-    {
-      id: 'gaming',
-      name: 'Gaming',
-      description: 'Gaming consoles, accessories, and entertainment',
-      icon: Gamepad2,
-      color: 'red',
-      gradient: 'from-red-500 to-orange-600'
+      name: "Sports & Fitness",
+      slug: "sports",
+      description: "Premium sports equipment and fitness gear",
+      productCount: "400+ Products", 
+      featured: ["Fitness Equipment", "Team Sports", "Outdoor Gear", "Athletic Wear"],
+      gradient: "from-orange-600 to-red-600",
+      textColor: "text-orange-600"
     }
-  ]
+  ];
 
-  useEffect(() => {
-    fetchCategoriesAndProducts()
-    // Check URL params for category filter
-    const urlParams = new URLSearchParams(window.location.search)
-    const categoryParam = urlParams.get('category')
-    if (categoryParam) {
-      setSelectedCategory(categoryParam)
-    }
-  }, [])
-
-  const fetchCategoriesAndProducts = async () => {
-    try {
-      // Fetch categories
-      const categoriesResponse = await fetch('/api/categories')
-      if (categoriesResponse.ok) {
-        const categoriesData = await categoriesResponse.json()
-        setCategories(Array.isArray(categoriesData) ? categoriesData : [])
-      }
-
-      // Fetch products with enhanced electronic products
-      const productsResponse = await fetch('/api/products')
-      if (productsResponse.ok) {
-        const productsData = await productsResponse.json()
-        const productsList = Array.isArray(productsData) ? productsData : (productsData.products || [])
-        setProducts(productsList)
-      }
-    } catch (error) {
-      console.error('Error fetching data:', error)
-      setCategories([])
-      setProducts([])
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  // Enhanced filtering with search and price range
-  const getFilteredProducts = () => {
-    let filtered = Array.isArray(products) ? [...products] : []
-    
-    // Filter by category
-    if (selectedCategory !== 'all') {
-      filtered = filtered.filter(product => 
-        product.categoryId === selectedCategory || 
-        product.category?.id === selectedCategory ||
-        (selectedCategory === 'electronics' && product.id?.startsWith('elec-'))
-      )
-    }
-    
-    // Filter by search term
-    if (searchTerm) {
-      filtered = filtered.filter(product =>
-        product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        product.description.toLowerCase().includes(searchTerm.toLowerCase())
-      )
-    }
-    
-    // Filter by price range
-    filtered = filtered.filter(product => {
-      const price = product.discount > 0 
-        ? product.price - (product.price * product.discount / 100)
-        : product.price
-      return price >= priceRange[0] && price <= priceRange[1]
-    })
-    
-    // Sort products
-    filtered.sort((a, b) => {
-      switch (sortBy) {
-        case 'price-low':
-          return (a.price || 0) - (b.price || 0)
-        case 'price-high':
-          return (b.price || 0) - (a.price || 0)
-        case 'rating':
-          const aRating = a.reviews?.length > 0 
-            ? a.reviews.reduce((acc, r) => acc + r.rating, 0) / a.reviews.length 
-            : 0
-          const bRating = b.reviews?.length > 0 
-            ? b.reviews.reduce((acc, r) => acc + r.rating, 0) / b.reviews.length 
-            : 0
-          return bRating - aRating
-        case 'newest':
-          return new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
-        default:
-          return a.name.localeCompare(b.name)
-      }
-    })
-    
-    return filtered
-  }
-
-  const filteredProducts = getFilteredProducts()
-
-  const getCategoryProductCount = (categoryId) => {
-    if (categoryId === 'electronics') {
-      return products.filter(p => 
-        p.categoryId === 'electronics' || 
-        p.category?.id === 'electronics' ||
-        p.id?.startsWith('elec-')
-      ).length
-    }
-    return Array.isArray(products) ? products.filter(product => 
-      product.categoryId === categoryId || product.category?.id === categoryId
-    ).length : 0
-  }
-
-  const getCategoryInfo = (categoryId) => {
-    return enhancedCategories.find(cat => cat.id === categoryId) || 
-           { name: categoryId, icon: Package, color: 'gray', gradient: 'from-gray-500 to-gray-600' }
-  }
-
-  const handleCategorySelect = (categoryId) => {
-    setSelectedCategory(categoryId)
-    setSearchTerm('')
-    // Update URL without page reload
-    const url = new URL(window.location)
-    if (categoryId === 'all') {
-      url.searchParams.delete('category')
-    } else {
-      url.searchParams.set('category', categoryId)
-    }
-    window.history.pushState({}, '', url)
-  }
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gray-50 pt-[70px]">
-        <Navbar />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="animate-pulse">
-            <div className="h-12 bg-gray-300 rounded w-64 mb-4"></div>
-            <div className="h-6 bg-gray-300 rounded w-96 mb-8"></div>
-            
-            {/* Category cards skeleton */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 mb-12">
-              {[...Array(5)].map((_, i) => (
-                <div key={i} className="bg-white rounded-xl shadow-lg p-6 h-40"></div>
-              ))}
-            </div>
-            
-            {/* Products skeleton */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {[...Array(8)].map((_, i) => (
-                <div key={i} className="bg-white rounded-xl shadow-lg overflow-hidden">
-                  <div className="bg-gray-300 h-48"></div>
-                  <div className="p-4">
-                    <div className="h-4 bg-gray-300 rounded mb-2"></div>
-                    <div className="h-3 bg-gray-300 rounded mb-3"></div>
-                    <div className="h-6 bg-gray-300 rounded"></div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-        <Footer />
-      </div>
-    )
-  }
+  const stats = [
+    { label: "Total Categories", value: "4+" },
+    { label: "Products Available", value: "2,250+" },
+    { label: "Happy Customers", value: "50K+" },
+    { label: "Daily Orders", value: "1,000+" }
+  ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-indigo-50 pt-[70px]">
-      <Navbar />
+    <div className="min-h-screen bg-white pt-[64px]">
+      
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Hero Section */}
-        <div className="text-center mb-12">
-          <h1 className="text-5xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent mb-4">
-            Discover Amazing Products
-          </h1>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-8">
-            Explore our carefully curated collection of premium products across multiple categories. 
-            Find exactly what you&apos;re looking for with our advanced filtering and search capabilities.
-          </p>
-          
-          {/* Breadcrumb */}
-          <nav className="flex justify-center mb-8" aria-label="Breadcrumb">
-            <ol className="flex items-center space-x-2 bg-white rounded-full px-6 py-3 shadow-sm">
-              <li>
-                <Link href="/" className="text-gray-500 hover:text-indigo-600 transition-colors">
-                  Home
-                </Link>
-              </li>
-              <ChevronRight className="h-4 w-4 text-gray-400" />
-              <li>
-                <span className="text-indigo-600 font-medium">Categories</span>
-              </li>
-              {selectedCategory !== 'all' && (
-                <>
-                  <ChevronRight className="h-4 w-4 text-gray-400" />
-                  <li>
-                    <span className="text-gray-900 font-medium">
-                      {getCategoryInfo(selectedCategory).name}
-                    </span>
-                  </li>
-                </>
-              )}
-            </ol>
-          </nav>
+      
+      {/* Hero Section */}
+      <div className="relative bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 text-white overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-r from-blue-600/20 to-purple-600/20"></div>
+        <div className="absolute inset-0">
+          <div className="absolute top-0 left-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl"></div>
+          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl"></div>
         </div>
-
-        {/* Enhanced Category Cards */}
-        <div className="mb-12">
-          <h2 className="text-2xl font-bold text-gray-900 mb-6 text-center">Shop by Category</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
-            {/* All Products Card */}
-            <button
-              onClick={() => handleCategorySelect('all')}
-              className={`group relative overflow-hidden rounded-xl shadow-lg transition-all duration-300 transform hover:scale-105 ${
-                selectedCategory === 'all'
-                  ? 'ring-2 ring-indigo-500 shadow-xl'
-                  : 'hover:shadow-xl'
-              }`}
-            >
-              <div className="bg-gradient-to-br from-gray-500 to-gray-700 p-6 text-white h-40 flex flex-col items-center justify-center">
-                <Package className="h-12 w-12 mb-3 group-hover:scale-110 transition-transform" />
-                <h3 className="font-bold text-lg mb-1">All Products</h3>
-                <p className="text-sm opacity-90">{products.length} items</p>
-              </div>
-            </button>
-
-            {/* Enhanced Category Cards */}
-            {enhancedCategories.map((category) => {
-              const IconComponent = category.icon
-              const productCount = getCategoryProductCount(category.id)
-              
-              return (
-                <button
-                  key={category.id}
-                  onClick={() => handleCategorySelect(category.id)}
-                  className={`group relative overflow-hidden rounded-xl shadow-lg transition-all duration-300 transform hover:scale-105 ${
-                    selectedCategory === category.id
-                      ? 'ring-2 ring-indigo-500 shadow-xl'
-                      : 'hover:shadow-xl'
-                  }`}
-                >
-                  <div className={`bg-gradient-to-br ${category.gradient} p-6 text-white h-40 flex flex-col items-center justify-center`}>
-                    <IconComponent className="h-12 w-12 mb-3 group-hover:scale-110 transition-transform" />
-                    <h3 className="font-bold text-lg mb-1">{category.name}</h3>
-                    <p className="text-sm opacity-90">{productCount} products</p>
+        <div className="relative max-w-[1400px] mx-auto px-2 sm:px-3 lg:px-4 py-6">
+          <div className="text-center">
+            <div className="inline-flex items-center px-4 py-2 bg-white/10 backdrop-blur-sm rounded-full text-sm font-medium text-blue-200 mb-4 border border-white/20">
+              <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              Premium Shopping Experience
+            </div>
+            <h1 className="text-4xl md:text-6xl font-black mb-4 bg-gradient-to-r from-white via-blue-200 to-purple-200 bg-clip-text text-transparent">
+              Shop by Category
+            </h1>
+            <p className="text-lg md:text-xl mb-6 text-gray-200 max-w-3xl mx-auto leading-relaxed">
+              Discover thousands of premium products across our carefully curated categories, 
+              designed to elevate your lifestyle
+            </p>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto mt-6">
+              {stats.map((stat, index) => (
+                <div key={index} className="text-center">
+                  <div className="text-3xl md:text-4xl font-bold text-white mb-2">
+                    {stat.value}
                   </div>
-                  {productCount > 0 && (
-                    <div className="absolute top-2 right-2 bg-white/20 backdrop-blur-sm rounded-full px-2 py-1">
-                      <span className="text-xs font-medium">{productCount}</span>
-                    </div>
-                  )}
-                </button>
-              )
-            })}
-          </div>
-        </div>
-
-        {/* Search and Filters */}
-        <div className="bg-white rounded-xl shadow-lg p-6 mb-8">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-            {/* Search Bar */}
-            <div className="flex-1 max-w-md">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-                <input
-                  type="text"
-                  placeholder="Search products..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-gray-900"
-                />
-              </div>
-            </div>
-
-            {/* Filters and Sort */}
-            <div className="flex items-center space-x-4">
-              <button
-                onClick={() => setShowFilters(!showFilters)}
-                className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
-              >
-                <SlidersHorizontal className="h-4 w-4" />
-                <span>Filters</span>
-              </button>
-
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              >
-                <option value="name">Sort by Name</option>
-                <option value="price-low">Price: Low to High</option>
-                <option value="price-high">Price: High to Low</option>
-                <option value="rating">Highest Rated</option>
-                <option value="newest">Newest First</option>
-              </select>
-
-              <div className="flex items-center space-x-2">
-                <button
-                  onClick={() => setViewMode('grid')}
-                  className={`p-2 rounded-lg transition-colors ${
-                    viewMode === 'grid'
-                      ? 'bg-indigo-100 text-indigo-600'
-                      : 'text-gray-400 hover:text-gray-600'
-                  }`}
-                >
-                  <Grid className="h-5 w-5" />
-                </button>
-                <button
-                  onClick={() => setViewMode('list')}
-                  className={`p-2 rounded-lg transition-colors ${
-                    viewMode === 'list'
-                      ? 'bg-indigo-100 text-indigo-600'
-                      : 'text-gray-400 hover:text-gray-600'
-                  }`}
-                >
-                  <List className="h-5 w-5" />
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Advanced Filters */}
-          {showFilters && (
-            <div className="mt-6 pt-6 border-t border-gray-200">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Price Range</label>
-                  <div className="flex items-center space-x-2">
-                    <input
-                      type="number"
-                      placeholder="Min"
-                      value={priceRange[0]}
-                      onChange={(e) => setPriceRange([parseInt(e.target.value) || 0, priceRange[1]])}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    />
-                    <span className="text-gray-500">to</span>
-                    <input
-                      type="number"
-                      placeholder="Max"
-                      value={priceRange[1]}
-                      onChange={(e) => setPriceRange([priceRange[0], parseInt(e.target.value) || 10000])}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    />
+                  <div className="text-gray-300 text-sm md:text-base">
+                    {stat.label}
                   </div>
                 </div>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Results Summary */}
-        <div className="mb-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-2xl font-bold text-gray-900">
-                {selectedCategory === 'all' 
-                  ? 'All Products' 
-                  : getCategoryInfo(selectedCategory).name
-                }
-              </h2>
-              <p className="text-gray-600">
-                {filteredProducts.length} {filteredProducts.length === 1 ? 'product' : 'products'} found
-                {searchTerm && ` for "${searchTerm}"`}
-              </p>
+              ))}
             </div>
           </div>
         </div>
-
-        {/* Products Grid/List */}
-        {!Array.isArray(filteredProducts) || filteredProducts.length === 0 ? (
-          <div className="text-center py-16">
-            <div className="bg-white rounded-xl shadow-lg p-12 max-w-md mx-auto">
-              <Package className="mx-auto h-24 w-24 text-gray-400 mb-6" />
-              <h3 className="text-2xl font-bold text-gray-900 mb-4">No products found</h3>
-              <p className="text-gray-600 mb-8">
-                {selectedCategory === 'all' 
-                  ? 'No products are available at the moment.' 
-                  : searchTerm 
-                    ? `No products found for "${searchTerm}" in this category.`
-                    : 'No products found in this category.'}
-              </p>
-              <Link
-                href="/"
-                className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-semibold rounded-lg hover:from-indigo-700 hover:to-purple-700 transition-all transform hover:scale-105"
-              >
-                Continue Shopping
-              </Link>
-            </div>
-          </div>
-        ) : (
-          <div className={`${
-            viewMode === 'grid'
-              ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6'
-              : 'space-y-6'
-          }`}>
-            {filteredProducts.map((product) => {
-              const finalPrice = product.discount > 0 
-                ? product.price - (product.price * product.discount / 100)
-                : product.price
-              
-              const averageRating = product.reviews?.length > 0 
-                ? product.reviews.reduce((acc, review) => acc + review.rating, 0) / product.reviews.length 
-                : 0
-
-              return (
-                <div key={product.id} className={`bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 overflow-hidden ${
-                  viewMode === 'list' ? 'flex items-center p-6' : ''
-                }`}>
-                  {viewMode === 'grid' ? (
-                    // Enhanced Grid View
-                    <>
-                      <div className="relative">
-                        <div className="aspect-square relative overflow-hidden">
-                          <Image
-                            src={typeof product.images === 'string' 
-                              ? JSON.parse(product.images)[0] || '/placeholder-product.jpg'
-                              : product.images?.[0] || '/placeholder-product.jpg'}
-                            alt={product.name}
-                            fill
-                            className="object-cover group-hover:scale-110 transition-transform duration-500"
-                            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent opacity-0 hover:opacity-100 transition-opacity duration-300"></div>
-                        </div>
-                        
-                        {/* Badges */}
-                        <div className="absolute top-3 left-3 space-y-2">
-                          {product.featured && (
-                            <span className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white px-3 py-1 text-xs font-bold rounded-full shadow-lg flex items-center">
-                              <Award className="h-3 w-3 mr-1" />
-                              Featured
-                            </span>
-                          )}
-                          {product.discount > 0 && (
-                            <span className="bg-gradient-to-r from-red-500 to-pink-500 text-white px-3 py-1 text-xs font-bold rounded-full shadow-lg">
-                              -{product.discount}%
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Quick Actions */}
-                        <div className="absolute top-3 right-3 space-y-2 opacity-0 hover:opacity-100 transition-opacity duration-300">
-                          <button className="bg-white/90 backdrop-blur-sm p-2 rounded-full shadow-lg hover:bg-white transition-colors">
-                            <Heart className="h-4 w-4 text-gray-600" />
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="p-6">
-                        <Link href={`/products/${product.id}`}>
-                          <h3 className="font-bold text-lg text-gray-900 hover:text-indigo-600 transition-colors line-clamp-2 mb-2">
-                            {product.name}
-                          </h3>
-                        </Link>
-                        
-                        <p className="text-gray-600 text-sm line-clamp-2 mb-3">
-                          {product.description}
-                        </p>
-
-                        {/* Rating */}
-                        {product.reviews?.length > 0 && (
-                          <div className="flex items-center mb-3">
-                            <div className="flex items-center">
-                              {[...Array(5)].map((_, i) => (
-                                <Star
-                                  key={i}
-                                  className={`h-4 w-4 ${
-                                    i < Math.floor(averageRating)
-                                      ? 'text-yellow-500 fill-current'
-                                      : 'text-gray-300'
-                                  }`}
-                                />
-                              ))}
-                            </div>
-                            <span className="text-sm text-gray-600 ml-2">
-                              ({product.reviews.length})
-                            </span>
-                          </div>
-                        )}
-
-                        {/* Price and Actions */}
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center space-x-2">
-                            <span className="text-xl font-bold text-indigo-600">
-                              ₹{finalPrice.toFixed(0)}
-                            </span>
-                            {product.discount > 0 && (
-                              <span className="text-sm text-gray-500 line-through">
-                                ₹{product.price.toFixed(0)}
-                              </span>
-                            )}
-                          </div>
-                          
-                          <Link
-                            href={`/products/${product.id}`}
-                            className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:from-indigo-700 hover:to-purple-700 transition-all transform hover:scale-105 flex items-center space-x-1"
-                          >
-                            <ShoppingCart className="h-4 w-4" />
-                            <span>View</span>
-                          </Link>
-                        </div>
-
-                        {/* Stock Status */}
-                        {product.stock <= 5 && product.stock > 0 && (
-                          <p className="text-orange-600 text-xs mt-3 bg-orange-100 px-3 py-1 rounded-full text-center">
-                            Only {product.stock} left!
-                          </p>
-                        )}
-                      </div>
-                    </>
-                  ) : (
-                    // Enhanced List View
-                    <>
-                      <div className="relative w-32 h-32 flex-shrink-0">
-                        <Image
-                          src={typeof product.images === 'string' 
-                            ? JSON.parse(product.images)[0] || '/placeholder-product.jpg'
-                            : product.images?.[0] || '/placeholder-product.jpg'}
-                          alt={product.name}
-                          fill
-                          className="object-cover rounded-lg"
-                        />
-                        {product.discount > 0 && (
-                          <span className="absolute top-2 left-2 bg-red-500 text-white px-2 py-1 text-xs font-bold rounded">
-                            -{product.discount}%
-                          </span>
-                        )}
-                      </div>
-                      
-                      <div className="ml-6 flex-grow">
-                        <div className="flex items-start justify-between">
-                          <div className="flex-grow">
-                            <Link href={`/products/${product.id}`}>
-                              <h3 className="text-xl font-bold text-gray-900 hover:text-indigo-600 transition-colors mb-2">
-                                {product.name}
-                              </h3>
-                            </Link>
-                            
-                            <p className="text-gray-600 mb-3 line-clamp-2">
-                              {product.description}
-                            </p>
-
-                            {/* Rating */}
-                            {product.reviews?.length > 0 && (
-                              <div className="flex items-center mb-3">
-                                <div className="flex items-center">
-                                  {[...Array(5)].map((_, i) => (
-                                    <Star
-                                      key={i}
-                                      className={`h-4 w-4 ${
-                                        i < Math.floor(averageRating)
-                                          ? 'text-yellow-500 fill-current'
-                                          : 'text-gray-300'
-                                      }`}
-                                    />
-                                  ))}
-                                </div>
-                                <span className="text-sm text-gray-600 ml-2">
-                                  ({product.reviews.length} reviews)
-                                </span>
-                              </div>
-                            )}
-
-                            <div className="flex items-center space-x-4">
-                              <div className="flex items-center space-x-2">
-                                <span className="text-2xl font-bold text-indigo-600">
-                                  ₹{finalPrice.toFixed(0)}
-                                </span>
-                                {product.discount > 0 && (
-                                  <span className="text-lg text-gray-500 line-through">
-                                    ₹{product.price.toFixed(0)}
-                                  </span>
-                                )}
-                              </div>
-                              
-                              {product.featured && (
-                                <span className="bg-yellow-100 text-yellow-800 px-3 py-1 text-xs font-bold rounded-full flex items-center">
-                                  <Award className="h-3 w-3 mr-1" />
-                                  Featured
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                          
-                          <div className="flex flex-col items-end space-y-2 ml-4">
-                            <Link
-                              href={`/products/${product.id}`}
-                              className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-6 py-3 rounded-lg font-semibold hover:from-indigo-700 hover:to-purple-700 transition-all transform hover:scale-105 flex items-center space-x-2"
-                            >
-                              <ShoppingCart className="h-5 w-5" />
-                              <span>View Details</span>
-                            </Link>
-                            
-                            <button className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
-                              <Heart className="h-5 w-5 text-gray-600" />
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    </>
-                  )}
-                </div>
-              )
-            })}
-          </div>
-        )}
-
-        {/* Stats Section */}
-        {selectedCategory === 'all' && (
-          <div className="mt-16 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-xl shadow-xl p-8 text-white">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
-              <div>
-                <div className="flex items-center justify-center mb-2">
-                  <Package className="h-8 w-8 mr-2" />
-                  <span className="text-3xl font-bold">{products.length}</span>
-                </div>
-                <p className="text-indigo-100">Total Products</p>
-              </div>
-              <div>
-                <div className="flex items-center justify-center mb-2">
-                  <Award className="h-8 w-8 mr-2" />
-                  <span className="text-3xl font-bold">{enhancedCategories.length}</span>
-                </div>
-                <p className="text-indigo-100">Categories</p>
-              </div>
-              <div>
-                <div className="flex items-center justify-center mb-2">
-                  <TrendingUp className="h-8 w-8 mr-2" />
-                  <span className="text-3xl font-bold">4.8</span>
-                </div>
-                <p className="text-indigo-100">Average Rating</p>
-              </div>
-            </div>
-          </div>
-        )}
       </div>
 
-      <Footer />
+    
+
+      <div className="max-w-[1400px] mx-auto px-2 sm:px-3 lg:px-4 py-4">
+        {/* Page Header */}
+        <div className="text-center mb-16">
+          <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-6">
+            Explore Our Categories
+          </h2>
+          <p className="text-lg text-gray-800 max-w-3xl mx-auto">
+            From cutting-edge electronics to stylish fashion, beautiful home decor to sports equipment – 
+            find everything you need in our comprehensive product categories.
+          </p>
+        </div>
+
+        {/* Categories Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
+          {categories.map((category, index) => (
+            <div key={index} className="group bg-white rounded-2xl shadow-xl overflow-hidden hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-2 border border-gray-100 hover:border-gray-200">
+              {/* Category Header with Enhanced Gradient */}
+              <div className={`bg-gradient-to-br ${category.gradient} p-6 text-white relative overflow-hidden`}>
+                <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent"></div>
+                <div className="absolute -top-20 -right-20 w-40 h-40 bg-white/5 rounded-full blur-3xl group-hover:scale-150 transition-transform duration-700"></div>
+                <div className="absolute -bottom-20 -left-20 w-40 h-40 bg-white/5 rounded-full blur-3xl group-hover:scale-150 transition-transform duration-700"></div>
+                <div className="relative z-10">
+                  <h3 className="text-2xl md:text-3xl font-black mb-3 text-white">
+                    {category.name}
+                  </h3>
+                  <p className="text-base opacity-90 mb-4 leading-relaxed">
+                    {category.description}
+                  </p>
+                  <div className="flex items-center justify-between">
+                    <span className="bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full text-sm font-semibold border border-white/20">
+                      {category.productCount}
+                    </span>
+                    <Link 
+                      href={`/categories/${category.slug}`}
+                      className="bg-white text-gray-900 px-6 py-2 rounded-full font-semibold hover:bg-gray-100 transition-all duration-300 transform hover:scale-105 shadow-lg"
+                    >
+                      Shop Now
+                    </Link>
+                  </div>
+                </div>
+              </div>
+
+              {/* Category Content */}
+              <div className="p-6">
+                <h4 className="text-lg font-bold text-slate-900 mb-4">
+                  Featured Subcategories
+                </h4>
+                <div className="grid grid-cols-2 gap-3">
+                  {category.featured.map((item, itemIndex) => (
+                    <div key={itemIndex} className={`${category.textColor} bg-gradient-to-r from-gray-50 to-gray-100 px-4 py-2 rounded-xl text-sm font-semibold text-center hover:from-gray-100 hover:to-gray-200 transition-all duration-300 cursor-pointer transform hover:scale-105 border border-gray-200/50`}>
+                      {item}
+                    </div>
+                  ))}
+                </div>
+                
+                {/* View All Link */}
+                <div className="mt-6 text-center">
+                  <Link 
+                    href={`/categories/${category.slug}`}
+                    className={`${category.textColor} hover:underline font-semibold inline-flex items-center text-base group`}
+                  >
+                    View All {category.name} Products 
+                    <svg className="w-5 h-5 ml-2 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    </svg>
+                  </Link>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Benefits Section */}
+        <div className="bg-white backdrop-blur-xl rounded-3xl p-6 md:p-8 shadow-2xl border border-gray-100">
+          <div className="text-center mb-8">
+            <div className="inline-flex items-center px-4 py-2 bg-gradient-to-r from-blue-100 to-purple-100 rounded-full text-sm font-semibold text-blue-800 mb-4">
+              <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+              </svg>
+              Premium Advantages
+            </div>
+            <h3 className="text-2xl md:text-4xl font-black text-slate-900 mb-4 bg-gradient-to-r from-gray-900 via-blue-800 to-purple-800 bg-clip-text text-transparent">
+              Why Shop Our Categories?
+            </h3>
+            <p className="text-lg text-gray-700 max-w-3xl mx-auto leading-relaxed">
+              Each category is meticulously curated with premium products, unbeatable prices, 
+              and world-class customer service that exceeds expectations.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="group text-center bg-white rounded-2xl p-6 border border-gray-100 hover:bg-gray-50 transition-all duration-300 transform hover:-translate-y-2 hover:shadow-xl">
+              <div className="bg-gradient-to-br from-blue-500 to-blue-600 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 transform group-hover:scale-110 transition-transform duration-300 shadow-lg">
+                <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <h4 className="text-lg font-bold text-slate-900 mb-3 group-hover:text-blue-600 transition-colors">Quality Guaranteed</h4>
+              <p className="text-gray-700 leading-relaxed text-sm">Every product undergoes rigorous quality testing and premium selection standards before reaching our valued customers.</p>
+            </div>
+
+            <div className="group text-center bg-white rounded-2xl p-6 border border-gray-100 hover:bg-gray-50 transition-all duration-300 transform hover:-translate-y-2 hover:shadow-xl">
+              <div className="bg-gradient-to-br from-green-500 to-emerald-600 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 transform group-hover:scale-110 transition-transform duration-300 shadow-lg">
+                <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
+                </svg>
+              </div>
+              <h4 className="text-lg font-bold text-slate-900 mb-3 group-hover:text-green-600 transition-colors">Best Prices</h4>
+              <p className="text-gray-700 leading-relaxed text-sm">Unbeatable competitive pricing across all categories with exclusive deals, seasonal discounts, and member rewards.</p>
+            </div>
+
+            <div className="group text-center bg-white rounded-2xl p-6 border border-gray-100 hover:bg-gray-50 transition-all duration-300 transform hover:-translate-y-2 hover:shadow-xl">
+              <div className="bg-gradient-to-br from-purple-500 to-pink-600 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 transform group-hover:scale-110 transition-transform duration-300 shadow-lg">
+                <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                </svg>
+              </div>
+              <h4 className="text-lg font-bold text-slate-900 mb-3 group-hover:text-purple-600 transition-colors">Latest Trends</h4>
+              <p className="text-gray-700 leading-relaxed text-sm">Stay ahead of the curve with cutting-edge products, emerging trends, and exclusive early access to new releases.</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Newsletter Section */}
+        <div className="relative bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 rounded-3xl p-6 md:p-8 text-white text-center mt-8 overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-r from-blue-600/20 to-purple-600/20"></div>
+          <div className="absolute top-0 left-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl"></div>
+          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl"></div>
+          <div className="relative z-10">
+            <div className="inline-flex items-center px-4 py-2 bg-white/10 backdrop-blur-sm rounded-full text-sm font-medium text-blue-200 mb-4 border border-white/20">
+              <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+              Exclusive Updates
+            </div>
+            <h3 className="text-2xl md:text-4xl font-black mb-4 bg-gradient-to-r from-white via-blue-200 to-purple-200 bg-clip-text text-transparent">
+              Stay Updated
+            </h3>
+            <p className="text-lg text-gray-200 mb-6 max-w-3xl mx-auto leading-relaxed">
+              Join our premium newsletter community and be the first to discover new products, 
+              exclusive member deals, and special offers across all categories.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 max-w-lg mx-auto">
+              <input
+                type="email"
+                placeholder="Enter your email address"
+                className="flex-1 px-4 py-3 rounded-xl text-gray-900 bg-white/90 backdrop-blur-sm focus:outline-none focus:ring-4 focus:ring-white/30 focus:bg-white transition-all duration-300 border border-white/20"
+              />
+              <button className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-3 rounded-xl font-semibold hover:from-blue-700 hover:to-purple-700 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl">
+                Subscribe Now
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
     </div>
-  )
+  );
 }

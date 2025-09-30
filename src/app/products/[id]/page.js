@@ -1,24 +1,385 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import Image from 'next/image'
-import Navbar from '@/components/Navbar'
-import Footer from '@/components/Footer'
-import { Star, ShoppingCart, Heart, Share2, Minus, Plus, ChevronRight, Tag } from 'lucide-react'
+import { Star, ShoppingCart, Heart, Share2, Minus, Plus, ChevronRight, Tag, Zap } from 'lucide-react'
 import { useCart } from '@/contexts/CartContext'
 import Link from 'next/link'
 
 export default function ProductDetailPage() {
   const params = useParams()
+  const router = useRouter()
   const { addToCart, loading: cartLoading } = useCart()
   const [product, setProduct] = useState(null)
   const [loading, setLoading] = useState(true)
   const [selectedImage, setSelectedImage] = useState(0)
   const [quantity, setQuantity] = useState(1)
+  const [buyNowLoading, setBuyNowLoading] = useState(false)
 
   const fetchProduct = useCallback(async () => {
     try {
+      // Comprehensive sample products matching categories and products pages
+      const sampleProducts = {
+        // Electronics Category
+        'elec-1': {
+          id: 'elec-1',
+          name: 'iPhone 15 Pro Max 256GB',
+          description: 'The iPhone 15 Pro Max features a stunning titanium design with the powerful A17 Pro chip. Experience professional photography with the 48MP Main camera and 5x Telephoto zoom. Built with aerospace-grade titanium, it\'s the lightest Pro model ever. The Action button gives you a fast track to your favorite feature, and the new USB-C connector lets you charge your Mac or iPad with the same cable you use for iPhone.',
+          price: 1199.99,
+          discount: 5,
+          stock: 25,
+          images: [
+            'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=600&h=800&fit=crop',
+            'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600&h=800&fit=crop',
+            'https://images.unsplash.com/photo-1580910051074-3eb694886505?w=600&h=800&fit=crop'
+          ],
+          category: { id: 'electronics', name: 'Electronics' },
+          categoryId: 'electronics',
+          featured: true,
+          active: true,
+          reviews: [
+            { id: 1, rating: 5, comment: 'Amazing camera quality! The titanium build feels premium and the battery life is exceptional.', user: { name: 'John Doe' }, createdAt: new Date().toISOString() },
+            { id: 2, rating: 5, comment: 'Best iPhone ever made. The A17 Pro chip is incredibly fast.', user: { name: 'Jane Smith' }, createdAt: new Date().toISOString() },
+            { id: 3, rating: 4, comment: 'Great phone but expensive. Worth it for the camera system.', user: { name: 'Mike Chen' }, createdAt: new Date().toISOString() }
+          ]
+        },
+        'elec-2': {
+          id: 'elec-2',
+          name: 'Samsung Galaxy S24 Ultra',
+          description: 'The Galaxy S24 Ultra redefines premium with its built-in S Pen, 200MP camera with AI-enhanced photography, and 6.8-inch Dynamic AMOLED 2X display. Features the latest Snapdragon 8 Gen 3 processor, up to 12GB RAM, and all-day battery life. The integrated S Pen offers precision and control for note-taking, drawing, and productivity tasks.',
+          price: 1299.99,
+          discount: 8,
+          stock: 18,
+          images: [
+            'https://images.unsplash.com/photo-1610792516775-7004d8b62509?w=600&h=800&fit=crop',
+            'https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=600&h=800&fit=crop',
+            'https://images.unsplash.com/photo-1618472671187-c3045d43b5c9?w=600&h=800&fit=crop'
+          ],
+          category: { id: 'electronics', name: 'Electronics' },
+          categoryId: 'electronics',
+          featured: true,
+          active: true,
+          reviews: [
+            { id: 1, rating: 5, comment: 'S Pen is incredibly useful for productivity. Display is gorgeous.', user: { name: 'Mike Johnson' }, createdAt: new Date().toISOString() },
+            { id: 2, rating: 5, comment: 'Camera quality is outstanding, especially night mode.', user: { name: 'Sarah Wilson' }, createdAt: new Date().toISOString() },
+            { id: 3, rating: 5, comment: 'Best Android phone I\'ve ever owned. Premium build quality.', user: { name: 'David Park' }, createdAt: new Date().toISOString() }
+          ]
+        },
+        'elec-3': {
+          id: 'elec-3',
+          name: 'Sony WH-1000XM5 Headphones',
+          description: 'Industry-leading noise canceling headphones with superior sound quality and 30-hour battery life. Features AI-powered noise canceling technology, crystal clear hands-free calling, and quick attention mode. The lightweight design ensures all-day comfort while delivering exceptional audio quality.',
+          price: 399.99,
+          discount: 15,
+          stock: 35,
+          images: [
+            'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&h=800&fit=crop',
+            'https://images.unsplash.com/photo-1583394838336-acd977736f90?w=600&h=800&fit=crop',
+            'https://images.unsplash.com/photo-1484704849700-f032a568e944?w=600&h=800&fit=crop'
+          ],
+          category: { id: 'electronics', name: 'Electronics' },
+          categoryId: 'electronics',
+          featured: false,
+          active: true,
+          reviews: [
+            { id: 1, rating: 5, comment: 'Best noise cancellation I\'ve ever experienced. Perfect for travel.', user: { name: 'David Kim' }, createdAt: new Date().toISOString() },
+            { id: 2, rating: 4, comment: 'Great sound quality and comfortable for long listening sessions.', user: { name: 'Lisa Park' }, createdAt: new Date().toISOString() },
+            { id: 3, rating: 5, comment: 'Worth every penny. Amazing for both music and calls.', user: { name: 'Tom Anderson' }, createdAt: new Date().toISOString() }
+          ]
+        },
+        'elec-4': {
+          id: 'elec-4',
+          name: 'iPad Pro 12.9-inch M2',
+          description: 'The most advanced iPad Pro ever with M2 chip and Liquid Retina XDR display. Perfect for professionals and creatives with support for Apple Pencil (2nd generation) and Magic Keyboard. Features advanced cameras, all-day battery life, and blazing-fast performance for demanding apps and workflows.',
+          price: 1099.99,
+          discount: 7,
+          stock: 20,
+          images: [
+            'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=600&h=800&fit=crop',
+            'https://images.unsplash.com/photo-1561154464-82e9adf32764?w=600&h=800&fit=crop',
+            'https://images.unsplash.com/photo-1629131726692-1accd0c53ce0?w=600&h=800&fit=crop'
+          ],
+          category: { id: 'electronics', name: 'Electronics' },
+          categoryId: 'electronics',
+          featured: true,
+          active: true,
+          reviews: [
+            { id: 1, rating: 5, comment: 'Perfect for digital art and design work. Display is incredible.', user: { name: 'Sophie Chen' }, createdAt: new Date().toISOString() },
+            { id: 2, rating: 5, comment: 'Replaced my laptop for most tasks. M2 chip is powerful.', user: { name: 'James Wilson' }, createdAt: new Date().toISOString() }
+          ]
+        },
+
+        // Computers Category
+        'comp-1': {
+          id: 'comp-1',
+          name: 'MacBook Pro 14-inch M3',
+          description: 'The MacBook Pro with M3 chip delivers incredible performance for professionals. Features a stunning Liquid Retina XDR display, up to 18GB unified memory, and up to 22 hours of battery life. Perfect for video editing, 3D rendering, and software development with its advanced thermal design and studio-quality microphones.',
+          price: 1999.99,
+          discount: 3,
+          stock: 12,
+          images: [
+            'https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=600&h=800&fit=crop',
+            'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=600&h=800&fit=crop',
+            'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=600&h=800&fit=crop'
+          ],
+          category: { id: 'computers', name: 'Computers & Laptops' },
+          categoryId: 'computers',
+          featured: true,
+          active: true,
+          reviews: [
+            { id: 1, rating: 5, comment: 'Incredible performance for video editing! M3 chip is a game changer.', user: { name: 'Alex Chen' }, createdAt: new Date().toISOString() },
+            { id: 2, rating: 5, comment: 'Perfect for development work. Build times are incredibly fast.', user: { name: 'Emma Davis' }, createdAt: new Date().toISOString() },
+            { id: 3, rating: 4, comment: 'Premium build quality and excellent display. Pricey but worth it.', user: { name: 'Ryan Tech' }, createdAt: new Date().toISOString() }
+          ]
+        },
+        'comp-2': {
+          id: 'comp-2',
+          name: 'Dell XPS 13 Plus',
+          description: 'Ultra-thin laptop with 13th Gen Intel processors and stunning InfinityEdge display. Perfect for productivity and portability with premium materials, advanced cooling, and all-day battery life. Features a sleek design with a capacitive function row and zero-lattice keyboard.',
+          price: 1299.99,
+          discount: 10,
+          stock: 15,
+          images: [
+            'https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=600&h=800&fit=crop',
+            'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=600&h=800&fit=crop',
+            'https://images.unsplash.com/photo-1612198188060-c7c2a3b66eae?w=600&h=800&fit=crop'
+          ],
+          category: { id: 'computers', name: 'Computers & Laptops' },
+          categoryId: 'computers',
+          featured: false,
+          active: true,
+          reviews: [
+            { id: 1, rating: 4, comment: 'Great build quality and excellent performance for business use.', user: { name: 'Robert Taylor' }, createdAt: new Date().toISOString() },
+            { id: 2, rating: 5, comment: 'Love the design and portability. Perfect for travel.', user: { name: 'Maria Garcia' }, createdAt: new Date().toISOString() }
+          ]
+        },
+
+        // Gaming Category
+        'game-1': {
+          id: 'game-1',
+          name: 'PlayStation 5 Console',
+          description: 'Experience lightning-fast loading with an ultra-high speed SSD. Enjoy breathtaking immersion with Ray Tracing technology and 3D audio. The revolutionary DualSense controller brings haptic feedback and adaptive triggers to supported games. Play thousands of PS4 games with backward compatibility.',
+          price: 499.99,
+          discount: 0,
+          stock: 8,
+          images: [
+            'https://images.unsplash.com/photo-1606813907291-d86efa9b94db?w=600&h=800&fit=crop',
+            'https://images.unsplash.com/photo-1607853202273-797f1c22a38e?w=600&h=800&fit=crop',
+            'https://images.unsplash.com/photo-1621259182978-fbf93132d53d?w=600&h=800&fit=crop'
+          ],
+          category: { id: 'gaming', name: 'Gaming' },
+          categoryId: 'gaming',
+          featured: true,
+          active: true,
+          reviews: [
+            { id: 1, rating: 5, comment: 'Amazing gaming experience! Loading times are incredible.', user: { name: 'Tyler Johnson' }, createdAt: new Date().toISOString() },
+            { id: 2, rating: 5, comment: 'DualSense controller feels revolutionary. Graphics are stunning.', user: { name: 'Maya Rodriguez' }, createdAt: new Date().toISOString() },
+            { id: 3, rating: 4, comment: 'Great console but wish it was more available. Worth the wait.', user: { name: 'Gaming Pro' }, createdAt: new Date().toISOString() }
+          ]
+        },
+        'game-2': {
+          id: 'game-2',
+          name: 'Gaming Mechanical Keyboard RGB',
+          description: 'Professional gaming mechanical keyboard with RGB backlighting, cherry MX switches, and programmable keys. Features anti-ghosting technology, dedicated media controls, and customizable per-key RGB lighting. Perfect for competitive gaming and productivity.',
+          price: 159.99,
+          discount: 20,
+          stock: 25,
+          images: [
+            'https://images.unsplash.com/photo-1541140532154-b024d705b90a?w=600&h=800&fit=crop',
+            'https://images.unsplash.com/photo-1587829741301-dc798b83Add3?w=600&h=800&fit=crop',
+            'https://images.unsplash.com/photo-1595044426077-d36d9236d54a?w=600&h=800&fit=crop'
+          ],
+          category: { id: 'gaming', name: 'Gaming' },
+          categoryId: 'gaming',
+          featured: false,
+          active: true,
+          reviews: [
+            { id: 1, rating: 5, comment: 'Perfect for competitive gaming. Cherry MX switches feel great.', user: { name: 'Esports Player' }, createdAt: new Date().toISOString() },
+            { id: 2, rating: 4, comment: 'Great tactile feedback and RGB customization is awesome.', user: { name: 'PC Builder' }, createdAt: new Date().toISOString() }
+          ]
+        },
+
+        // Fashion & Clothing Category
+        'cloth-1': {
+          id: 'cloth-1',
+          name: 'Designer Denim Jeans',
+          description: 'Premium quality denim jeans with modern fit and classic styling. Crafted from high-quality cotton denim with a comfortable stretch blend. Features classic five-pocket design, reinforced stress points, and a timeless cut that works for any occasion.',
+          price: 89.99,
+          discount: 15,
+          stock: 30,
+          images: [
+            'https://images.unsplash.com/photo-1542272604-787c3835535d?w=600&h=800&fit=crop',
+            'https://images.unsplash.com/photo-1475178626620-a4d074967452?w=600&h=800&fit=crop',
+            'https://images.unsplash.com/photo-1582418702059-97ebafb35d09?w=600&h=800&fit=crop'
+          ],
+          category: { id: 'clothing', name: 'Fashion & Clothing' },
+          categoryId: 'clothing',
+          featured: true,
+          active: true,
+          reviews: [
+            { id: 1, rating: 5, comment: 'Perfect fit and excellent quality. Very comfortable.', user: { name: 'Rachel Green' }, createdAt: new Date().toISOString() },
+            { id: 2, rating: 4, comment: 'Good quality denim and great styling. Runs true to size.', user: { name: 'Mark Thompson' }, createdAt: new Date().toISOString() }
+          ]
+        },
+        'cloth-2': {
+          id: 'cloth-2',
+          name: 'Athletic Running Shoes',
+          description: 'High-performance running shoes with advanced cushioning and breathable mesh upper. Features responsive foam midsole, durable rubber outsole, and engineered mesh for optimal airflow. Perfect for runners, athletes, and fitness enthusiasts.',
+          price: 129.99,
+          discount: 12,
+          stock: 40,
+          images: [
+            'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&h=800&fit=crop',
+            'https://images.unsplash.com/photo-1515955656352-a1fa3ffcd111?w=600&h=800&fit=crop',
+            'https://images.unsplash.com/photo-1551107696-a4b0c5a0d9a2?w=600&h=800&fit=crop'
+          ],
+          category: { id: 'clothing', name: 'Fashion & Clothing' },
+          categoryId: 'clothing',
+          featured: false,
+          active: true,
+          reviews: [
+            { id: 1, rating: 5, comment: 'Great for long runs. Comfortable and supportive.', user: { name: 'Kevin Runner' }, createdAt: new Date().toISOString() },
+            { id: 2, rating: 4, comment: 'Comfortable and durable. Good value for the price.', user: { name: 'Sarah Fitness' }, createdAt: new Date().toISOString() }
+          ]
+        },
+
+        // Home & Garden Category
+        'home-1': {
+          id: 'home-1',
+          name: 'Modern Coffee Table',
+          description: 'Sleek and modern coffee table with tempered glass top and solid wooden legs. Perfect centerpiece for your living room with its minimalist design and premium materials. Features rounded corners for safety and easy-to-clean surfaces.',
+          price: 299.99,
+          discount: 18,
+          stock: 15,
+          images: [
+            'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=600&h=800&fit=crop',
+            'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=600&h=800&fit=crop',
+            'https://images.unsplash.com/photo-1556228578-8c89e6adf883?w=600&h=800&fit=crop'
+          ],
+          category: { id: 'home', name: 'Home & Garden' },
+          categoryId: 'home',
+          featured: true,
+          active: true,
+          reviews: [
+            { id: 1, rating: 5, comment: 'Beautiful design and excellent quality. Perfect for modern homes.', user: { name: 'Interior Designer' }, createdAt: new Date().toISOString() },
+            { id: 2, rating: 4, comment: 'Love the minimalist design. Easy to assemble.', user: { name: 'Home Owner' }, createdAt: new Date().toISOString() }
+          ]
+        },
+        'home-2': {
+          id: 'home-2',
+          name: 'Aromatherapy Essential Oil Diffuser',
+          description: 'Ultrasonic essential oil diffuser with color-changing LED lights and multiple timer settings. Creates a relaxing atmosphere with whisper-quiet operation and automatic shut-off safety feature. Perfect for bedrooms, living rooms, and offices.',
+          price: 59.99,
+          discount: 25,
+          stock: 35,
+          images: [
+            'https://images.unsplash.com/photo-1583184082049-7a4b0e6195f3?w=600&h=800&fit=crop',
+            'https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?w=600&h=800&fit=crop',
+            'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&h=800&fit=crop'
+          ],
+          category: { id: 'home', name: 'Home & Garden' },
+          categoryId: 'home',
+          featured: false,
+          active: true,
+          reviews: [
+            { id: 1, rating: 5, comment: 'Very relaxing and quiet operation. Love the LED lights.', user: { name: 'Wellness Guru' }, createdAt: new Date().toISOString() },
+            { id: 2, rating: 4, comment: 'Great for meditation and creating a calm atmosphere.', user: { name: 'Zen Master' }, createdAt: new Date().toISOString() }
+          ]
+        },
+
+        // Sports Category Products
+        '33': {
+          id: '33',
+          name: 'Running Shoes',
+          description: 'Lightweight performance running shoes with advanced cushioning technology. Features breathable mesh upper, responsive foam midsole, and durable rubber outsole. Perfect for runners of all levels with superior comfort and performance.',
+          price: 89.99,
+          discount: 25,
+          stock: 50,
+          images: [
+            'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&h=800&fit=crop',
+            'https://images.unsplash.com/photo-1515955656352-a1fa3ffcd111?w=600&h=800&fit=crop',
+            'https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=600&h=800&fit=crop'
+          ],
+          category: { id: 'sports', name: 'Sports' },
+          categoryId: 'sports',
+          featured: true,
+          active: true,
+          reviews: [
+            { id: 1, rating: 5, comment: 'Excellent running shoes! Very comfortable for long runs.', user: { name: 'Marathon Mike' }, createdAt: new Date().toISOString() },
+            { id: 2, rating: 4, comment: 'Great value for money. Good cushioning and support.', user: { name: 'Fitness Sarah' }, createdAt: new Date().toISOString() }
+          ]
+        },
+        '34': {
+          id: '34',
+          name: 'Yoga Mat Set',
+          description: 'Premium non-slip yoga mat with carrying strap and blocks. Made from eco-friendly TPE material with excellent grip and cushioning. Perfect for yoga, pilates, and fitness exercises.',
+          price: 34.99,
+          discount: 30,
+          stock: 35,
+          images: [
+            'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=600&h=800&fit=crop',
+            'https://images.unsplash.com/photo-1506629905607-c6b87e7b0b92?w=600&h=800&fit=crop'
+          ],
+          category: { id: 'sports', name: 'Sports' },
+          categoryId: 'sports',
+          featured: false,
+          active: true,
+          reviews: [
+            { id: 1, rating: 5, comment: 'Perfect for my daily yoga practice. Non-slip surface is amazing.', user: { name: 'Yoga Master' }, createdAt: new Date().toISOString() }
+          ]
+        },
+
+        // Fashion Category Products  
+        'fashion-1': {
+          id: 'fashion-1',
+          name: 'Nike Air Max 270',
+          description: 'Comfortable running shoes with Max Air unit and breathable mesh upper. Features modern design with excellent cushioning and support for all-day wear.',
+          price: 129.99,
+          discount: 20,
+          stock: 40,
+          images: [
+            'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&h=800&fit=crop',
+            'https://images.unsplash.com/photo-1515955656352-a1fa3ffcd111?w=600&h=800&fit=crop'
+          ],
+          category: { id: 'fashion', name: 'Fashion' },
+          categoryId: 'fashion',
+          featured: true,
+          active: true,
+          reviews: [
+            { id: 1, rating: 5, comment: 'Amazing shoes! Very comfortable and stylish.', user: { name: 'Sneaker Head' }, createdAt: new Date().toISOString() }
+          ]
+        },
+
+        // Home & Garden Category Products
+        'home-3': {
+          id: 'home-3',
+          name: 'Artificial Fiddle Leaf Tree',
+          description: 'Large artificial fiddle leaf fig tree, perfect for home decor. Realistic looking with natural trunk and vibrant green leaves. No maintenance required.',
+          price: 89.99,
+          discount: 31,
+          stock: 25,
+          images: [
+            'https://images.unsplash.com/photo-1463154545680-d59320fd685d?w=600&h=800&fit=crop',
+            'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=600&h=800&fit=crop'
+          ],
+          category: { id: 'home-garden', name: 'Home & Garden' },
+          categoryId: 'home-garden',
+          featured: false,
+          active: true,
+          reviews: [
+            { id: 1, rating: 4, comment: 'Looks very realistic and adds great ambiance to my living room.', user: { name: 'Plant Lover' }, createdAt: new Date().toISOString() }
+          ]
+        }
+      }
+
+      // Check if product exists in sample data first
+      if (sampleProducts[params.id]) {
+        setProduct(sampleProducts[params.id])
+        return
+      }
+
+      // Fallback to API if not in sample data
       const response = await fetch(`/api/products/${params.id}`)
       if (response.ok) {
         const data = await response.json()
@@ -42,10 +403,26 @@ export default function ProductDetailPage() {
   }, [params.id, fetchProduct])
 
   const handleAddToCart = async () => {
-    const success = await addToCart(product.id, quantity)
+    const success = await addToCart(product.id, quantity, product)
     if (success) {
       // Reset quantity to 1 after successful add
       setQuantity(1)
+    }
+  }
+
+  const handleBuyNow = async () => {
+    setBuyNowLoading(true)
+    try {
+      // Add to cart first
+      const success = await addToCart(product.id, quantity, product)
+      if (success) {
+        // Redirect to checkout page
+        router.push('/checkout')
+      }
+    } catch (error) {
+      console.error('Error during buy now:', error)
+    } finally {
+      setBuyNowLoading(false)
     }
   }
 
@@ -56,8 +433,7 @@ export default function ProductDetailPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 pt-[70px]">
-        <Navbar />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="max-w-[1400px] mx-auto px-2 sm:px-3 lg:px-4 py-4">
           <div className="animate-pulse">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
               <div className="aspect-square bg-gray-300 rounded-lg"></div>
@@ -69,7 +445,6 @@ export default function ProductDetailPage() {
             </div>
           </div>
         </div>
-        <Footer />
       </div>
     )
   }
@@ -77,14 +452,12 @@ export default function ProductDetailPage() {
   if (!product) {
     return (
       <div className="min-h-screen bg-gray-50 pt-[70px]">
-        <Navbar />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="max-w-[1400px] mx-auto px-2 sm:px-3 lg:px-4 py-4">
           <div className="text-center py-16">
             <h1 className="text-2xl font-bold text-gray-900 mb-4">Product Not Found</h1>
             <p className="text-gray-600">The product you&apos;re looking for doesn&apos;t exist.</p>
           </div>
         </div>
-        <Footer />
       </div>
     )
   }
@@ -99,9 +472,8 @@ export default function ProductDetailPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 pt-[70px]">
-      <Navbar />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Breadcrumbs */}
         <nav className="flex items-center space-x-2 text-sm text-gray-600 mb-6">
           <Link href="/" className="hover:text-indigo-600 transition-colors">Home</Link>
@@ -173,7 +545,7 @@ export default function ProductDetailPage() {
                   </span>
                 )}
               </div>
-              <h1 className="text-3xl font-bold text-gray-900">{product.name}</h1>
+              <h1 className="text-3xl font-bold text-slate-900">{product.name}</h1>
             </div>
 
             {/* Rating */}
@@ -211,7 +583,7 @@ export default function ProductDetailPage() {
 
             {/* Description */}
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Description</h3>
+              <h3 className="text-lg font-semibold text-slate-900 mb-2">Description</h3>
               <p className="text-gray-600">{product.description}</p>
             </div>
 
@@ -250,23 +622,40 @@ export default function ProductDetailPage() {
                   </div>
                 </div>
 
-                <div className="flex space-x-4">
-                  <button
-                    onClick={handleAddToCart}
-                    disabled={cartLoading}
-                    className="flex-1 bg-indigo-600 text-white px-6 py-3 rounded-md font-semibold hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center space-x-2 "
-                  >
-                    <ShoppingCart className="h-5 w-5" />
-                    <span>{cartLoading ? 'Adding...' : 'Add to Cart'}</span>
-                  </button>
+                <div className="space-y-3">
+                  {/* Primary Action Buttons */}
+                  <div className="flex space-x-3">
+                    <button
+                      onClick={handleAddToCart}
+                      disabled={cartLoading}
+                      className="flex-1 bg-indigo-600 text-white px-6 py-3 rounded-md font-semibold hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center space-x-2"
+                    >
+                      <ShoppingCart className="h-5 w-5" />
+                      <span>{cartLoading ? 'Adding...' : 'Add to Cart'}</span>
+                    </button>
+                    
+                    <button
+                      onClick={handleBuyNow}
+                      disabled={buyNowLoading || cartLoading}
+                      className="flex-1 bg-orange-600 text-white px-6 py-3 rounded-md font-semibold hover:bg-orange-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center space-x-2"
+                    >
+                      <Zap className="h-5 w-5" />
+                      <span>{buyNowLoading ? 'Processing...' : 'Buy Now'}</span>
+                    </button>
+                  </div>
                   
-                  <button className="p-3 border border-gray-700 rounded-md hover:bg-gray-50 text-gray-700">
-                    <Heart className="h-5 w-5" />
-                  </button>
-                  
-                  <button className="p-3 border border-gray-700 rounded-md hover:bg-gray-50 text-gray-700">
-                    <Share2 className="h-5 w-5" />
-                  </button>
+                  {/* Secondary Action Buttons */}
+                  <div className="flex space-x-3">
+                    <button className="flex-1 p-3 border border-gray-300 rounded-md hover:bg-gray-50 text-gray-700 flex items-center justify-center space-x-2">
+                      <Heart className="h-5 w-5" />
+                      <span>Add to Wishlist</span>
+                    </button>
+                    
+                    <button className="flex-1 p-3 border border-gray-300 rounded-md hover:bg-gray-50 text-gray-700 flex items-center justify-center space-x-2">
+                      <Share2 className="h-5 w-5" />
+                      <span>Share</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             )}
@@ -317,7 +706,7 @@ export default function ProductDetailPage() {
         {/* Related Categories */}
         <div className="mt-16">
           <h2 className="text-2xl font-bold text-gray-900 mb-6">Shop by Category</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
             <Link 
               href="/categories?category=electronics"
               className="bg-white rounded-lg shadow p-4 hover:shadow-lg transition-shadow group"
@@ -326,7 +715,29 @@ export default function ProductDetailPage() {
                 <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-2 group-hover:bg-blue-200 transition-colors">
                   <span className="text-blue-600 text-xl">📱</span>
                 </div>
-                <h3 className="font-medium text-gray-900">Electronics</h3>
+                <h3 className="font-medium text-gray-900 text-sm">Electronics</h3>
+              </div>
+            </Link>
+            <Link 
+              href="/categories?category=computers"
+              className="bg-white rounded-lg shadow p-4 hover:shadow-lg transition-shadow group"
+            >
+              <div className="text-center">
+                <div className="w-12 h-12 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-2 group-hover:bg-indigo-200 transition-colors">
+                  <span className="text-indigo-600 text-xl">💻</span>
+                </div>
+                <h3 className="font-medium text-gray-900 text-sm">Computers</h3>
+              </div>
+            </Link>
+            <Link 
+              href="/categories?category=gaming"
+              className="bg-white rounded-lg shadow p-4 hover:shadow-lg transition-shadow group"
+            >
+              <div className="text-center">
+                <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-2 group-hover:bg-red-200 transition-colors">
+                  <span className="text-red-600 text-xl">🎮</span>
+                </div>
+                <h3 className="font-medium text-gray-900 text-sm">Gaming</h3>
               </div>
             </Link>
             <Link 
@@ -337,7 +748,7 @@ export default function ProductDetailPage() {
                 <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-2 group-hover:bg-purple-200 transition-colors">
                   <span className="text-purple-600 text-xl">👕</span>
                 </div>
-                <h3 className="font-medium text-gray-900">Clothing</h3>
+                <h3 className="font-medium text-gray-900 text-sm">Fashion</h3>
               </div>
             </Link>
             <Link 
@@ -348,18 +759,7 @@ export default function ProductDetailPage() {
                 <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-2 group-hover:bg-green-200 transition-colors">
                   <span className="text-green-600 text-xl">🏠</span>
                 </div>
-                <h3 className="font-medium text-gray-900">Home & Garden</h3>
-              </div>
-            </Link>
-            <Link 
-              href="/categories?category=sports"
-              className="bg-white rounded-lg shadow p-4 hover:shadow-lg transition-shadow group"
-            >
-              <div className="text-center">
-                <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-2 group-hover:bg-red-200 transition-colors">
-                  <span className="text-red-600 text-xl">⚽</span>
-                </div>
-                <h3 className="font-medium text-gray-900">Sports</h3>
+                <h3 className="font-medium text-gray-900 text-sm">Home & Garden</h3>
               </div>
             </Link>
           </div>
@@ -371,7 +771,7 @@ export default function ProductDetailPage() {
             <h2 className="text-2xl font-bold text-gray-900 mb-8">Customer Reviews</h2>
             <div className="space-y-6">
               {product.reviews.map((review) => (
-                <div key={review.id} className="bg-white p-6 rounded-lg shadow">
+                <div key={review.id} className="bg-white p-4 rounded-lg shadow">
                   <div className="flex items-center space-x-4 mb-4">
                     <div className="flex items-center">
                       {[...Array(5)].map((_, i) => (
@@ -402,7 +802,6 @@ export default function ProductDetailPage() {
         )}
       </div>
 
-      <Footer />
     </div>
   )
 }

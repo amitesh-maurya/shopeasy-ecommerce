@@ -1,12 +1,10 @@
-import Navbar from '@/components/Navbar'
-import Footer from '@/components/Footer'
+
 
 export default function PrivacyPage() {
   return (
     <div className="min-h-screen bg-gray-50 pt-16">
-      <Navbar />
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="max-w-[1400px] mx-auto px-2 sm:px-3 lg:px-4 py-6">
         <div className="bg-white rounded-lg shadow-md p-8">
           <h1 className="text-4xl font-bold text-gray-900 mb-8">Privacy Policy</h1>
           
@@ -131,7 +129,6 @@ export default function PrivacyPage() {
         </div>
       </div>
 
-      <Footer />
     </div>
   )
 }

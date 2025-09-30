@@ -5,6 +5,8 @@ import { CartProvider } from '@/contexts/CartContext'
 import NoSSR from '@/components/NoSSR'
 import ErrorBoundary from '@/components/ErrorBoundary'
 import PWAInstallPrompt from '@/components/PWAInstallPrompt'
+import Navbar from '@/components/Navbar'
+import Footer from '@/components/Footer'
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -98,7 +100,9 @@ export default function RootLayout({ children }) {
           <ErrorBoundary>
             <AuthProvider>
               <CartProvider>
+                <Navbar />
                 {children}
+                <Footer />
                 <PWAInstallPrompt />
               </CartProvider>
             </AuthProvider>

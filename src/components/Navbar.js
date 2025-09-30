@@ -14,7 +14,7 @@ export default function Navbar() {
 
   return (
     <nav className="fixed top-0 left-0 right-0 bg-white shadow-lg border-b border-gray-200 z-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1400px] mx-auto px-2 sm:px-3 lg:px-4">
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
           <div className="flex items-center">
@@ -44,19 +44,15 @@ export default function Navbar() {
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-6">
-            <Link href="/products" className="text-gray-700 hover:text-indigo-600 transition-colors">
+            <Link href="/products" className="text-blue-700 hover:text-indigo-600 transition-colors">
               Products
             </Link>
-            <Link href="/digital-store" className="text-gray-700 hover:text-indigo-600 flex items-center space-x-1 transition-colors">
-              <span>Digital Store</span>
-              <span className="bg-indigo-100 text-indigo-800 text-xs px-2 py-1 rounded-full font-medium">New</span>
-            </Link>
-            <Link href="/categories" className="text-gray-700 hover:text-indigo-600 transition-colors">
+            <Link href="/categories" className="text-blue-700 hover:text-indigo-600 transition-colors">
               Categories
             </Link>
             
             {/* Cart */}
-            <Link href="/cart" className="relative text-gray-700 hover:text-indigo-600 transition-colors">
+            <Link href="/cart" className="relative text-blue-700 hover:text-indigo-600 transition-colors">
               <ShoppingCart className="h-6 w-6" />
               {cartCount > 0 && (
                 <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
@@ -69,16 +65,16 @@ export default function Navbar() {
             {session ? (
               <div className="flex items-center space-x-4">
                 {session.user?.email === 'support.shopeasy@amiteshmaurya.com' && (
-                  <Link href="/admin" className="flex items-center space-x-1 text-gray-700 hover:text-indigo-600 transition-colors">
+                  <Link href="/admin" className="flex items-center space-x-1 text-blue-700 hover:text-indigo-600 transition-colors">
                     <User className="h-5 w-5" />
                     <span>Admin</span>
                   </Link>
                 )}
-                <Link href="/orders" className="flex items-center space-x-1 text-gray-700 hover:text-indigo-600 transition-colors">
+                <Link href="/orders" className="flex items-center space-x-1 text-blue-700 hover:text-indigo-600 transition-colors">
                   <Package className="h-5 w-5" />
                   <span>Orders</span>
                 </Link>
-                <Link href="/profile" className="flex items-center space-x-2 text-gray-700 hover:text-indigo-600 transition-colors">
+                <Link href="/profile" className="flex items-center space-x-2 text-blue-700 hover:text-indigo-600 transition-colors">
                   <User className="h-5 w-5" />
                   <span>{session.user?.name || 'Profile'}</span>
                 </Link>
@@ -124,24 +120,20 @@ export default function Navbar() {
                 <Search className="absolute left-3 top-2.5 h-5 w-5 text-gray-600" />
               </div>
               
-              <Link href="/products" className="block px-3 py-2 text-gray-700 hover:text-indigo-600 transition-colors">
+              <Link href="/products" className="block px-3 py-2 text-blue-700 hover:text-indigo-600 transition-colors">
                 Products
               </Link>
-              <Link href="/digital-store" className="flex items-center px-3 py-2 text-gray-700 hover:text-indigo-600 transition-colors">
-                <span>Digital Store</span>
-                <span className="bg-indigo-100 text-indigo-800 text-xs px-2 py-1 rounded-full font-medium ml-2">New</span>
-              </Link>
-              <Link href="/categories" className="block px-3 py-2 text-gray-700 hover:text-indigo-600 transition-colors">
+              <Link href="/categories" className="block px-3 py-2 text-blue-700 hover:text-indigo-600 transition-colors">
                 Categories
               </Link>
-              <Link href="/cart" className="flex items-center px-3 py-2 text-gray-700 hover:text-indigo-600 transition-colors">
+              <Link href="/cart" className="flex items-center px-3 py-2 text-blue-700 hover:text-indigo-600 transition-colors">
                 <ShoppingCart className="h-5 w-5 mr-2" />
                 Cart ({cartCount})
               </Link>
               
               {session ? (
                 <div className="border-t border-gray-200 pt-4">
-                  <Link href="/profile" className="block px-3 py-2 text-gray-700 hover:text-indigo-600 transition-colors">
+                  <Link href="/profile" className="block px-3 py-2 text-blue-700 hover:text-indigo-600 transition-colors">
                     Profile
                   </Link>
                   <button

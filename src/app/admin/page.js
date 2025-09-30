@@ -1,12 +1,8 @@
 'use client'
-
 import { useState, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
 import Link from 'next/link'
 import { Users, Package, ShoppingCart, TrendingUp, Plus, Eye, Edit, Trash2 } from 'lucide-react'
-import Navbar from '@/components/Navbar'
-import Footer from '@/components/Footer'
-
 export default function AdminDashboard() {
   const { data: session } = useSession()
   const [stats, setStats] = useState({
@@ -18,13 +14,11 @@ export default function AdminDashboard() {
   const [recentOrders, setRecentOrders] = useState([])
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
-
   useEffect(() => {
     if (session) {
       fetchDashboardData()
     }
   }, [session])
-
   const fetchDashboardData = async () => {
     try {
       // Fetch stats
@@ -33,14 +27,12 @@ export default function AdminDashboard() {
         const statsData = await statsResponse.json()
         setStats(statsData)
       }
-
       // Fetch recent orders
       const ordersResponse = await fetch('/api/admin/orders?limit=5')
       if (ordersResponse.ok) {
         const ordersData = await ordersResponse.json()
         setRecentOrders(ordersData)
       }
-
       // Fetch products
       const productsResponse = await fetch('/api/products')
       if (productsResponse.ok) {
@@ -53,15 +45,12 @@ export default function AdminDashboard() {
       setLoading(false)
     }
   }
-
   // Check if user is admin (simple check - in production, use proper role-based auth)
   const isAdmin = session?.user?.email === 'support.shopeasy@amiteshmaurya.com' // Replace with your admin email
-
   if (!session) {
     return (
       <div className="min-h-screen bg-gray-50">
-        <Navbar />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="max-w-[1400px] mx-auto px-2 sm:px-3 lg:px-4 py-4">
           <div className="text-center py-16">
             <h1 className="text-2xl font-bold text-gray-900 mb-4">Access Denied</h1>
             <p className="text-gray-600 mb-8">Please sign in to access the admin dashboard.</p>
@@ -73,16 +62,13 @@ export default function AdminDashboard() {
             </Link>
           </div>
         </div>
-        <Footer />
       </div>
     )
   }
-
   if (!isAdmin) {
     return (
       <div className="min-h-screen bg-gray-50">
-        <Navbar />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="max-w-[1400px] mx-auto px-2 sm:px-3 lg:px-4 py-4">
           <div className="text-center py-16">
             <h1 className="text-2xl font-bold text-gray-900 mb-4">Access Denied</h1>
             <p className="text-gray-600 mb-8">You don&apos;t have permission to access this page.</p>
@@ -94,16 +80,13 @@ export default function AdminDashboard() {
             </Link>
           </div>
         </div>
-        <Footer />
       </div>
     )
   }
-
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50">
-        <Navbar />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="max-w-[1400px] mx-auto px-2 sm:px-3 lg:px-4 py-4">
           <div className="animate-pulse">
             <div className="h-8 bg-gray-300 rounded w-48 mb-8"></div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
@@ -113,21 +96,16 @@ export default function AdminDashboard() {
             </div>
           </div>
         </div>
-        <Footer />
       </div>
     )
   }
-
   return (
     <div className="min-h-screen bg-gray-50 pt-16">
-      <Navbar />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-[1400px] mx-auto px-2 sm:px-3 lg:px-4 py-4">
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900">Admin Dashboard</h1>
           <p className="text-gray-600 mt-2">Manage your ecommerce store</p>
         </div>
-
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <div className="bg-white p-6 rounded-lg shadow">
@@ -139,7 +117,6 @@ export default function AdminDashboard() {
               </div>
             </div>
           </div>
-
           <div className="bg-white p-6 rounded-lg shadow">
             <div className="flex items-center">
               <Package className="h-8 w-8 text-green-500" />
@@ -149,7 +126,6 @@ export default function AdminDashboard() {
               </div>
             </div>
           </div>
-
           <div className="bg-white p-6 rounded-lg shadow">
             <div className="flex items-center">
               <ShoppingCart className="h-8 w-8 text-purple-500" />
@@ -159,7 +135,6 @@ export default function AdminDashboard() {
               </div>
             </div>
           </div>
-
           <div className="bg-white p-6 rounded-lg shadow">
             <div className="flex items-center">
               <TrendingUp className="h-8 w-8 text-yellow-500" />
@@ -170,7 +145,6 @@ export default function AdminDashboard() {
             </div>
           </div>
         </div>
-
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Recent Orders */}
           <div className="bg-white rounded-lg shadow">
@@ -210,7 +184,6 @@ export default function AdminDashboard() {
               </div>
             </div>
           </div>
-
           {/* Products Management */}
           <div className="bg-white rounded-lg shadow">
             <div className="px-6 py-4 border-b flex items-center justify-between">
@@ -261,8 +234,6 @@ export default function AdminDashboard() {
           </div>
         </div>
       </div>
-
-      <Footer />
     </div>
   )
 }

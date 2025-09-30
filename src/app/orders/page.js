@@ -4,8 +4,7 @@ import { useState, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
 import Link from 'next/link'
 import Image from 'next/image'
-import Navbar from '@/components/Navbar'
-import Footer from '@/components/Footer'
+
 import { Package, Clock, Truck, CheckCircle, ShoppingBag } from 'lucide-react'
 
 export default function OrdersPage() {
@@ -66,8 +65,8 @@ export default function OrdersPage() {
   if (!session) {
     return (
       <div className="min-h-screen bg-gray-50">
-        <Navbar />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+     
+        <div className="max-w-[1400px] mx-auto px-2 sm:px-3 lg:px-4 py-4">
           <div className="text-center py-16">
             <h1 className="text-2xl font-bold text-gray-900 mb-4">Sign In Required</h1>
             <p className="text-gray-600 mb-8">Please sign in to view your orders.</p>
@@ -79,7 +78,7 @@ export default function OrdersPage() {
             </Link>
           </div>
         </div>
-        <Footer />
+      
       </div>
     )
   }
@@ -87,8 +86,8 @@ export default function OrdersPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50">
-        <Navbar />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+       
+        <div className="max-w-[1400px] mx-auto px-2 sm:px-3 lg:px-4 py-4">
           <div className="animate-pulse">
             <div className="h-8 bg-gray-300 rounded w-48 mb-8"></div>
             <div className="space-y-4">
@@ -104,17 +103,17 @@ export default function OrdersPage() {
             </div>
           </div>
         </div>
-        <Footer />
+       
       </div>
     )
   }
 
   return (
     <div className="min-h-screen bg-gray-50 pt-16">
-      <Navbar />
+     
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-8">My Orders</h1>
+      <div className="max-w-[1400px] mx-auto px-2 sm:px-3 lg:px-4 py-4">
+        <h1 className="text-3xl font-bold text-slate-900 mb-8">My Orders</h1>
 
         {orders.length === 0 ? (
           <div className="text-center py-16">
@@ -218,7 +217,7 @@ export default function OrdersPage() {
         )}
       </div>
 
-      <Footer />
+      
     </div>
   )
 }

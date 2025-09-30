@@ -5,7 +5,7 @@ import { Facebook, Twitter, Instagram, Mail } from 'lucide-react'
 export default function Footer() {
   return (
     <footer className="bg-gray-900 text-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="max-w-[1400px] mx-auto px-2 sm:px-3 lg:px-4 py-6">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {/* Company Info */}
           <div className="col-span-1 lg:col-span-2">
@@ -43,12 +43,6 @@ export default function Footer() {
               <li>
                 <Link href="/products" className="text-gray-300 hover:text-white transition-colors">
                   All Products
-                </Link>
-              </li>
-              <li>
-                <Link href="/digital-store" className="text-gray-300 hover:text-white transition-colors flex items-center">
-                  <span>Digital Store</span>
-                  <span className="bg-indigo-600 text-white text-xs px-2 py-1 rounded-full font-medium ml-2">New</span>
                 </Link>
               </li>
               <li>
