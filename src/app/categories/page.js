@@ -40,8 +40,22 @@ export default function CategoriesPage() {
       color: 'purple',
       gradient: 'from-purple-500 to-pink-600'
     },
-   
-   
+    {
+      id: 'clothing',
+      name: 'Fashion & Clothing',
+      description: 'Trendy clothing, shoes, and fashion accessories',
+      icon: Shirt,
+      color: 'pink',
+      gradient: 'from-pink-500 to-rose-600'
+    },
+    {
+      id: 'home',
+      name: 'Home & Garden',
+      description: 'Furniture, decor, kitchen essentials, and garden tools',
+      icon: Home,
+      color: 'green',
+      gradient: 'from-green-500 to-emerald-600'
+    },
     {
       id: 'gaming',
       name: 'Gaming',
@@ -64,133 +78,6 @@ export default function CategoriesPage() {
 
   const fetchCategoriesAndProducts = async () => {
     try {
-      // Add electronic products directly (fallback)
-      const electronicProducts = [
-        {
-          id: 'elec-1',
-          name: 'iPhone 15 Pro Max 256GB',
-          description: 'The iPhone 15 Pro Max features a stunning titanium design with the powerful A17 Pro chip.',
-          price: 1199.99,
-          discount: 5,
-          stock: 25,
-          images: [
-            'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=600&h=800&fit=crop',
-            'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600&h=800&fit=crop'
-          ],
-          category: { id: 'electronics', name: 'Electronics' },
-          categoryId: 'electronics',
-          featured: true,
-          active: true,
-          reviews: [
-            { id: 1, rating: 5, comment: 'Amazing camera quality!', user: { name: 'John Doe' } },
-            { id: 2, rating: 5, comment: 'Best iPhone ever made.', user: { name: 'Jane Smith' } }
-          ]
-        },
-        {
-          id: 'elec-2',
-          name: 'Samsung Galaxy S24 Ultra',
-          description: 'The Galaxy S24 Ultra redefines premium with its built-in S Pen and 200MP camera.',
-          price: 1299.99,
-          discount: 8,
-          stock: 18,
-          images: [
-            'https://images.unsplash.com/photo-1610792516775-7004d8b62509?w=600&h=800&fit=crop',
-            'https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=600&h=800&fit=crop'
-          ],
-          category: { id: 'electronics', name: 'Electronics' },
-          categoryId: 'electronics',
-          featured: true,
-          active: true,
-          reviews: [
-            { id: 1, rating: 5, comment: 'S Pen is incredibly useful.', user: { name: 'Mike Johnson' } },
-            { id: 2, rating: 5, comment: 'Camera quality is outstanding.', user: { name: 'Sarah Wilson' } }
-          ]
-        },
-        {
-          id: 'elec-3',
-          name: 'MacBook Pro 14-inch M3',
-          description: 'The MacBook Pro with M3 chip delivers incredible performance for professionals.',
-          price: 1999.99,
-          discount: 3,
-          stock: 12,
-          images: [
-            'https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=600&h=800&fit=crop',
-            'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=600&h=800&fit=crop'
-          ],
-          category: { id: 'computers', name: 'Computers & Laptops' },
-          categoryId: 'computers',
-          featured: true,
-          active: true,
-          reviews: [
-            { id: 1, rating: 5, comment: 'Incredible performance!', user: { name: 'Alex Chen' } },
-            { id: 2, rating: 5, comment: 'Perfect for video editing.', user: { name: 'Emma Davis' } }
-          ]
-        },
-        {
-          id: 'elec-4',
-          name: 'Sony WH-1000XM5 Headphones',
-          description: 'Industry-leading noise canceling headphones with superior sound quality.',
-          price: 399.99,
-          discount: 15,
-          stock: 35,
-          images: [
-            'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&h=800&fit=crop',
-            'https://images.unsplash.com/photo-1583394838336-acd977736f90?w=600&h=800&fit=crop'
-          ],
-          category: { id: 'electronics', name: 'Electronics' },
-          categoryId: 'electronics',
-          featured: false,
-          active: true,
-          reviews: [
-            { id: 1, rating: 5, comment: 'Best noise cancellation ever.', user: { name: 'David Kim' } },
-            { id: 2, rating: 4, comment: 'Great sound quality.', user: { name: 'Lisa Park' } }
-          ]
-        },
-        {
-          id: 'elec-5',
-          name: 'PlayStation 5',
-          description: 'Experience lightning-fast loading with an ultra-high speed SSD.',
-          price: 499.99,
-          discount: 0,
-          stock: 8,
-          images: [
-            'https://images.unsplash.com/photo-1606813907291-d86efa9b94db?w=600&h=800&fit=crop',
-            'https://images.unsplash.com/photo-1607853202273-797f1c22a38e?w=600&h=800&fit=crop'
-          ],
-          category: { id: 'gaming', name: 'Gaming' },
-          categoryId: 'gaming',
-          featured: true,
-          active: true,
-          reviews: [
-            { id: 1, rating: 5, comment: 'Amazing gaming experience!', user: { name: 'Tyler Johnson' } },
-            { id: 2, rating: 5, comment: 'Lightning fast loading.', user: { name: 'Maya Rodriguez' } }
-          ]
-        },
-        {
-          id: 'elec-6',
-          name: 'iPad Pro 12.9-inch',
-          description: 'The most advanced iPad Pro ever with M2 chip and Liquid Retina XDR display.',
-          price: 1099.99,
-          discount: 7,
-          stock: 20,
-          images: [
-            'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=600&h=800&fit=crop',
-            'https://images.unsplash.com/photo-1561154464-82e9adf32764?w=600&h=800&fit=crop'
-          ],
-          category: { id: 'electronics', name: 'Electronics' },
-          categoryId: 'electronics',
-          featured: true,
-          active: true,
-          reviews: [
-            { id: 1, rating: 5, comment: 'Perfect for digital art.', user: { name: 'Sophie Chen' } },
-            { id: 2, rating: 5, comment: 'Display quality is stunning.', user: { name: 'James Wilson' } }
-          ]
-        }
-      ]
-
-      // Set electronic products first to ensure we have data
-      setProducts(electronicProducts)
-
       // Fetch categories
       const categoriesResponse = await fetch('/api/categories')
       if (categoriesResponse.ok) {
@@ -198,30 +85,17 @@ export default function CategoriesPage() {
         setCategories(Array.isArray(categoriesData) ? categoriesData : [])
       }
 
-      // Try to fetch additional products from API
-      try {
-        const productsResponse = await fetch('/api/products')
-        if (productsResponse.ok) {
-          const productsData = await productsResponse.json()
-          const apiProducts = Array.isArray(productsData) ? productsData : (productsData.products || [])
-          
-          // Merge API products with electronic products, avoiding duplicates
-          const allProducts = [...electronicProducts]
-          apiProducts.forEach(apiProduct => {
-            if (!allProducts.find(p => p.id === apiProduct.id)) {
-              allProducts.push(apiProduct)
-            }
-          })
-          setProducts(allProducts)
-        }
-      } catch (apiError) {
-        console.log('API products fetch failed, using electronic products only:', apiError)
-        // Keep the electronic products as fallback
+      // Fetch products with enhanced electronic products
+      const productsResponse = await fetch('/api/products')
+      if (productsResponse.ok) {
+        const productsData = await productsResponse.json()
+        const productsList = Array.isArray(productsData) ? productsData : (productsData.products || [])
+        setProducts(productsList)
       }
     } catch (error) {
       console.error('Error fetching data:', error)
       setCategories([])
-      // Keep electronic products even if categories fail
+      setProducts([])
     } finally {
       setLoading(false)
     }
@@ -407,7 +281,7 @@ export default function CategoriesPage() {
               <div className="bg-gradient-to-br from-gray-500 to-gray-700 p-6 text-white h-40 flex flex-col items-center justify-center">
                 <Package className="h-12 w-12 mb-3 group-hover:scale-110 transition-transform" />
                 <h3 className="font-bold text-lg mb-1">All Products</h3>
-                <p className="text-sm opacity-90">{Array.isArray(products) ? products.length : 0} items</p>
+                <p className="text-sm opacity-90">{products.length} items</p>
               </div>
             </button>
 
@@ -799,7 +673,7 @@ export default function CategoriesPage() {
               <div>
                 <div className="flex items-center justify-center mb-2">
                   <Package className="h-8 w-8 mr-2" />
-                  <span className="text-3xl font-bold">{Array.isArray(products) ? products.length : 0}</span>
+                  <span className="text-3xl font-bold">{products.length}</span>
                 </div>
                 <p className="text-indigo-100">Total Products</p>
               </div>
