@@ -46,6 +46,12 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/digital-store" className="text-gray-300 hover:text-white transition-colors flex items-center">
+                  <span>Digital Store</span>
+                  <span className="bg-indigo-600 text-white text-xs px-2 py-1 rounded-full font-medium ml-2">New</span>
+                </Link>
+              </li>
+              <li>
                 <Link href="/categories" className="text-gray-300 hover:text-white transition-colors">
                   Categories
                 </Link>

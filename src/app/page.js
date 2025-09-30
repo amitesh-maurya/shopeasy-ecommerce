@@ -2,190 +2,217 @@ import Link from 'next/link'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import ProductCard from '@/components/ProductCard'
-import { ShoppingBag, Truck, Shield, Headphones } from 'lucide-react'
+import { Download, BookOpen, Shield, Star } from 'lucide-react'
 
-// Mock data for demonstration
+// Mock data for digital products
 const featuredProducts = [
   {
-    id: '1',
-    name: 'Wireless Bluetooth Headphones',
-    description: 'High-quality wireless headphones with noise cancellation',
-    price: 8299,
-    discount: 20,
-    images: ['/api/placeholder/300/300'],
-    stock: 15,
-    featured: true,
-    reviews: [
-      { rating: 5 },
-      { rating: 4 },
-      { rating: 5 }
-    ]
-  },
-  {
-    id: '2',
-    name: 'Smart Watch Series X',
-    description: 'Advanced smartwatch with health monitoring features',
-    price: 20749,
-    discount: 0,
-    images: ['/api/placeholder/300/300'],
-    stock: 8,
+    id: 'elec-2',
+    name: 'Samsung Galaxy S24 Ultra',
+    description: 'Premium smartphone with S Pen, 200MP camera, and 6.8-inch Dynamic AMOLED display',
+    price: 134999,
+    discount: 8,
+    images: ['https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=300&h=300&fit=crop'],
+    stock: 30,
     featured: true,
     reviews: [
       { rating: 5 },
       { rating: 5 },
-      { rating: 4 },
+      { rating: 4 }
+    ]
+  },
+  {
+    id: 'elec-4',
+    name: 'Sony WH-1000XM5 Headphones',
+    description: 'Industry-leading noise canceling wireless headphones with 30-hour battery',
+    price: 39999,
+    discount: 12,
+    images: ['https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?w=300&h=300&fit=crop'],
+    stock: 45,
+    featured: true,
+    reviews: [
+      { rating: 5 },
+      { rating: 5 },
       { rating: 5 }
     ]
   },
   {
-    id: '3',
-    name: 'Laptop Stand Adjustable',
-    description: 'Ergonomic laptop stand for better posture',
-    price: 4149,
-    discount: 15,
-    images: ['/api/placeholder/300/300'],
+    id: 'elec-1',
+    name: 'iPhone 15 Pro Max 256GB',
+    description: 'Latest iPhone with A17 Pro chip, titanium design, and 48MP camera system',
+    price: 119999,
+    discount: 5,
+    images: ['https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=300&h=300&fit=crop'],
     stock: 25,
     featured: true,
     reviews: [
-      { rating: 4 },
-      { rating: 5 }
+      { rating: 5 },
+      { rating: 5 },
+      { rating: 4 }
     ]
   },
   {
-    id: '4',
-    name: 'Wireless Charging Pad',
-    description: 'Fast wireless charging for compatible devices',
-    price: 2489,
-    discount: 0,
-    images: ['/api/placeholder/300/300'],
-    stock: 50,
+    id: 'elec-3',
+    name: 'MacBook Pro 14-inch M3',
+    description: 'Powerful laptop with M3 Pro chip and 14-inch Liquid Retina XDR display',
+    price: 199999,
+    discount: 10,
+    images: ['https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=300&h=300&fit=crop'],
+    stock: 12,
     featured: true,
-    reviews: []
+    reviews: [
+      { rating: 5 },
+      { rating: 5 },
+      { rating: 5 }
+    ]
   }
 ]
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-gray-50 pt-16">
+    <div className="min-h-screen bg-white pt-[70px]">
       <Navbar />
       
       {/* Hero Section */}
-      <section className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
+      <section className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
-            <h1 className="text-4xl md:text-6xl font-bold mb-6 text-white">
-              Welcome to ShopEasy
+            <div className="inline-flex items-center px-4 py-2 rounded-full bg-white/20 backdrop-blur-sm border border-white/30 mb-8">
+              <span className="text-white text-sm font-medium">✨ Premium Digital Marketplace</span>
+            </div>
+            <h1 className="text-5xl md:text-7xl font-bold text-white mb-8 leading-tight">
+              Transform Your Future Today
             </h1>
-            <p className="text-xl md:text-2xl mb-8 text-indigo-100">
-              Discover amazing products at unbeatable prices
+            <p className="text-xl md:text-2xl mb-12 text-indigo-100 max-w-4xl mx-auto leading-relaxed">
+              Discover premium e-books, guides, and digital resources designed to accelerate your success in business, technology, and creative endeavors
             </p>
-            <div className="space-x-4">
+            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+              <Link
+                href="/digital-store"
+                className="bg-white text-indigo-600 hover:bg-gray-100 px-10 py-4 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg inline-block"
+              >
+                Explore Digital Store
+              </Link>
               <Link
                 href="/products"
-                className="bg-white text-indigo-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors inline-block"
+                className="border-2 border-white text-white px-10 py-4 rounded-xl font-semibold hover:bg-white hover:text-indigo-600 transition-all duration-300 inline-block"
               >
-                Shop Now
-              </Link>
-              <Link
-                href="/categories"
-                className="border border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-indigo-600 transition-colors inline-block"
-              >
-                Browse Categories
+                Browse All Products
               </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Features Section */}
-      <section className="py-16 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            <div className="text-center">
-              <div className="bg-indigo-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Truck className="h-8 w-8 text-indigo-600" />
-              </div>
-              <h3 className="text-lg font-semibold mb-2 text-gray-900">Fast Delivery</h3>
-              <p className="text-gray-600">Free shipping on orders over ₹4,149</p>
-            </div>
-            
-            <div className="text-center">
-              <div className="bg-indigo-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Shield className="h-8 w-8 text-indigo-600" />
-              </div>
-              <h3 className="text-lg font-semibold mb-2 text-gray-900">Secure Payment</h3>
-              <p className="text-gray-600">Your payment information is safe</p>
-            </div>
-            
-            <div className="text-center">
-              <div className="bg-indigo-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Headphones className="h-8 w-8 text-indigo-600" />
-              </div>
-              <h3 className="text-lg font-semibold mb-2 text-gray-900">24/7 Support</h3>
-              <p className="text-gray-600">We&apos;re here to help anytime</p>
-            </div>
-            
-            <div className="text-center">
-              <div className="bg-indigo-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-                <ShoppingBag className="h-8 w-8 text-indigo-600" />
-              </div>
-              <h3 className="text-lg font-semibold mb-2 text-gray-900">Easy Returns</h3>
-              <p className="text-gray-600">30-day return policy</p>
-            </div>
-          </div>
-        </div>
-      </section>
+     
 
       {/* Featured Products */}
-      <section className="py-16 bg-gray-50">
+      <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">
-              Featured Products
+          <div className="text-center mb-16">
+            <div className="inline-flex items-center px-4 py-2 rounded-full bg-indigo-100 border border-indigo-200 mb-6">
+              <span className="text-indigo-700 text-sm font-medium">⭐ Hand-picked Collection</span>
+            </div>
+            <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
+              Featured Digital Products
             </h2>
-            <p className="text-lg text-gray-600">
-              Check out our most popular items
+            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+              Discover our most popular e-books, guides, and digital resources trusted by thousands
             </p>
           </div>
           
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-16">
             {featuredProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
           
-          <div className="text-center mt-12">
+          <div className="text-center">
             <Link
               href="/products"
-              className="bg-indigo-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-indigo-700 transition-colors inline-block"
+              className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white px-10 py-4 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg inline-block"
             >
-              View All Products
+               Browse All Products
             </Link>
           </div>
         </div>
       </section>
-
-      {/* Newsletter Section */}
-      <section className="py-16 bg-indigo-600">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl font-bold text-white mb-4">
-            Stay Updated
-          </h2>
-          <p className="text-xl text-indigo-100 mb-8">
-            Subscribe to our newsletter for exclusive deals and updates
-          </p>
-          <div className="max-w-md mx-auto flex">
-            <input
-              type="email"
-              placeholder="Enter your email"
-              className="flex-1 px-4 py-3 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-indigo-300 text-gray-900 placeholder-gray-500 bg-white"
-            />
-            <button className="bg-indigo-800 text-white px-6 py-3 rounded-r-lg hover:bg-indigo-900 transition-colors">
-              Subscribe
-            </button>
+ {/* Features Section */}
+      <section className="py-20 bg-gray-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl font-bold text-gray-900 mb-4">
+              Why Choose Our Platform
+            </h2>
+            <p className="text-xl text-gray-600">
+              Premium features designed for your success
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div className="text-center p-8 bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105">
+              <div className="bg-gradient-to-r from-indigo-500 to-purple-500 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
+                <Download className="h-8 w-8 text-white" />
+              </div>
+              <h3 className="text-lg font-bold mb-3 text-gray-900">Instant Download</h3>
+              <p className="text-gray-600 leading-relaxed">Get your digital products immediately after purchase with secure access</p>
+            </div>
+            
+            <div className="text-center p-8 bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105">
+              <div className="bg-gradient-to-r from-indigo-500 to-purple-500 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
+                <Shield className="h-8 w-8 text-white" />
+              </div>
+              <h3 className="text-lg font-bold mb-3 text-gray-900">Secure Payment</h3>
+              <p className="text-gray-600 leading-relaxed">Your payment information is protected with enterprise-grade encryption</p>
+            </div>
+            
+            <div className="text-center p-8 bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105">
+              <div className="bg-gradient-to-r from-indigo-500 to-purple-500 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
+                <BookOpen className="h-8 w-8 text-white" />
+              </div>
+              <h3 className="text-lg font-bold mb-3 text-gray-900">Premium Content</h3>
+              <p className="text-gray-600 leading-relaxed">Professionally crafted, well-researched digital products by experts</p>
+            </div>
+            
+            <div className="text-center p-8 bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105">
+              <div className="bg-gradient-to-r from-indigo-500 to-purple-500 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
+                <Star className="h-8 w-8 text-white" />
+              </div>
+              <h3 className="text-lg font-bold mb-3 text-gray-900">Lifetime Support</h3>
+              <p className="text-gray-600 leading-relaxed">Get continuous updates and premium support for all your purchases</p>
+            </div>
           </div>
         </div>
       </section>
+      {/* Newsletter Section */}
+      {/* <section className="py-20 bg-gradient-to-r from-indigo-600 to-purple-600">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center text-white">
+            <div className="mb-8">
+              <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
+                Stay Ahead of the Curve
+              </h2>
+              <p className="text-xl text-indigo-100 max-w-2xl mx-auto">
+                Join thousands of learners and get exclusive access to premium content, early releases, and special discounts
+              </p>
+            </div>
+            <div className="max-w-md mx-auto">
+              <div className="flex flex-col sm:flex-row gap-4">
+                <input
+                  type="email"
+                  placeholder="Enter your email address"
+                  className="flex-1 px-6 py-4 rounded-xl bg-white text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-white"
+                />
+                <button className="bg-white text-indigo-600 hover:bg-gray-100 px-8 py-4 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105">
+                  Subscribe
+                </button>
+              </div>
+              <p className="text-sm text-indigo-200 mt-4">
+                No spam, unsubscribe at any time. Privacy guaranteed.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section> */}
 
       <Footer />
     </div>
