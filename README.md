@@ -34,8 +34,12 @@ Use these credentials to test the application without setting up OAuth providers
 
 1. Clone the repository
 ```bash
-git clone <your-repo-url>
-cd ecommerce-app
+# Clone your GitHub repo
+git clone https://github.com/amitesh-maurya/shopeasy-ecommerce.git
+
+# Move into the project directory
+cd shopeasy-ecommerce
+
 ```
 
 2. Install dependencies
