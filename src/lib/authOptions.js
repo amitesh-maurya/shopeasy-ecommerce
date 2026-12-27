@@ -4,6 +4,13 @@ import CredentialsProvider from "next-auth/providers/credentials"
 import { PrismaAdapter } from "@next-auth/prisma-adapter"
 import { prisma } from "@/lib/prisma"
 import bcrypt from "bcryptjs"
+import { DEMO_USER_ID, isAdminUser, parseAdminEmails } from "@/lib/access"
+
+const adminEmails = parseAdminEmails(process.env.ADMIN_EMAILS)
+
+// Public demo login shown on the sign-in page. Off unless both values are set.
+const demoEmail = process.env.NEXT_PUBLIC_DEMO_EMAIL
+const demoPassword = process.env.NEXT_PUBLIC_DEMO_PASSWORD
 
 export const authOptions = {
   adapter: PrismaAdapter(prisma),
@@ -19,19 +26,15 @@ export const authOptions = {
           return null
         }
 
-        // Demo account - hardcoded for recruiters
-        if (credentials.email === "demo@amiteshmaurya.com") {
-          if (credentials.password === "password") {
-            return {
-              id: "demo-user",
-              email: "demo@amiteshmaurya.com",
-              name: "Demo User",
-              image: null,
-            }
+        if (demoEmail && demoPassword && credentials.email === demoEmail && credentials.password === demoPassword) {
+          return {
+            id: DEMO_USER_ID,
+            email: demoEmail,
+            name: "Demo User",
+            image: null,
           }
         }
 
-        // Check database for other users
         try {
           const user = await prisma.user.findUnique({
             where: { email: credentials.email }
@@ -68,6 +71,7 @@ export const authOptions = {
     session: async ({ session, token }) => {
       if (session?.user) {
         session.user.id = token.sub
+        session.user.isAdmin = isAdminUser({ id: token.sub, email: session.user.email }, adminEmails)
       }
       return session
     },

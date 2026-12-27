@@ -1,31 +1,16 @@
 import { NextResponse } from 'next/server'
-import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/authOptions'
+import { denyUnlessAdmin } from '@/lib/admin'
 import { prisma } from '@/lib/prisma'
 
 export async function GET() {
   try {
-    const session = await getServerSession(authOptions)
-    
-    if (!session) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    }
+    const denied = await denyUnlessAdmin()
+    if (denied) return denied
 
-    // Simple admin check - in production, use proper role-based authentication
-    if (session.user.email !== 'support.shopeasy@amiteshmaurya.com') {
-      return NextResponse.json({ error: 'Access denied' }, { status: 403 })
-    }
-
-    // Get total users
     const totalUsers = await prisma.user.count()
-
-    // Get total products
     const totalProducts = await prisma.product.count()
-
-    // Get total orders
     const totalOrders = await prisma.order.count()
 
-    // Get total revenue
     const orders = await prisma.order.findMany({
       select: {
         total: true

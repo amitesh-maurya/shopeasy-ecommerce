@@ -15,38 +15,38 @@ export default function AdminDashboard() {
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
   useEffect(() => {
-    if (session) {
-      fetchDashboardData()
+    if (!session) return
+
+    const fetchDashboardData = async () => {
+      try {
+        // Fetch stats
+        const statsResponse = await fetch('/api/admin/stats')
+        if (statsResponse.ok) {
+          const statsData = await statsResponse.json()
+          setStats(statsData)
+        }
+        // Fetch recent orders
+        const ordersResponse = await fetch('/api/admin/orders?limit=5')
+        if (ordersResponse.ok) {
+          const ordersData = await ordersResponse.json()
+          setRecentOrders(ordersData)
+        }
+        // Fetch products
+        const productsResponse = await fetch('/api/products')
+        if (productsResponse.ok) {
+          const productsData = await productsResponse.json()
+          setProducts(productsData.slice(0, 10)) // Show first 10 products
+        }
+      } catch (error) {
+        console.error('Error fetching dashboard data:', error)
+      } finally {
+        setLoading(false)
+      }
     }
+    fetchDashboardData()
   }, [session])
-  const fetchDashboardData = async () => {
-    try {
-      // Fetch stats
-      const statsResponse = await fetch('/api/admin/stats')
-      if (statsResponse.ok) {
-        const statsData = await statsResponse.json()
-        setStats(statsData)
-      }
-      // Fetch recent orders
-      const ordersResponse = await fetch('/api/admin/orders?limit=5')
-      if (ordersResponse.ok) {
-        const ordersData = await ordersResponse.json()
-        setRecentOrders(ordersData)
-      }
-      // Fetch products
-      const productsResponse = await fetch('/api/products')
-      if (productsResponse.ok) {
-        const productsData = await productsResponse.json()
-        setProducts(productsData.slice(0, 10)) // Show first 10 products
-      }
-    } catch (error) {
-      console.error('Error fetching dashboard data:', error)
-    } finally {
-      setLoading(false)
-    }
-  }
-  // Check if user is admin (simple check - in production, use proper role-based auth)
-  const isAdmin = session?.user?.email === 'support.shopeasy@amiteshmaurya.com' // Replace with your admin email
+  // Only decides what to render; the admin API routes do their own check.
+  const isAdmin = session?.user?.isAdmin === true
   if (!session) {
     return (
       <div className="min-h-screen bg-gray-50">

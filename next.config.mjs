@@ -1,15 +1,13 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Performance optimizations
   compress: true,
   poweredByHeader: false,
   
-  // Image optimization
   images: {
     formats: ['image/webp', 'image/avif'],
     deviceSizes: [640, 768, 1024, 1280, 1600],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
-    minimumCacheTTL: 86400, // 24 hours
+    minimumCacheTTL: 86400,
     dangerouslyAllowSVG: true,
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
     remotePatterns: [
@@ -28,12 +26,10 @@ const nextConfig = {
     ],
   },
 
-  // Experimental features for performance
   experimental: {
     scrollRestoration: true,
   },
 
-  // Headers for security and performance
   async headers() {
     return [
       {
@@ -54,6 +50,10 @@ const nextConfig = {
           {
             key: 'Permissions-Policy',
             value: 'camera=(), microphone=(), geolocation=()',
+          },
+          {
+            key: 'Strict-Transport-Security',
+            value: 'max-age=63072000; includeSubDomains',
           },
         ],
       },
@@ -94,17 +94,6 @@ const nextConfig = {
       },
     ];
   },
-
-  // Bundle analyzer (uncomment when needed)
-  // webpack: (config, { isServer }) => {
-  //   if (!isServer) {
-  //     config.resolve.fallback = {
-  //       ...config.resolve.fallback,
-  //       fs: false,
-  //     };
-  //   }
-  //   return config;
-  // },
 };
 
 export default nextConfig;

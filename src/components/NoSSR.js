@@ -1,18 +1,12 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useSyncExternalStore } from 'react'
 
-// Component to prevent hydration issues by only rendering children on client-side
+const subscribe = () => () => {}
+
+// Renders the fallback on the server and during hydration, then the children.
 export default function NoSSR({ children, fallback = null }) {
-  const [hasMounted, setHasMounted] = useState(false)
+  const hasMounted = useSyncExternalStore(subscribe, () => true, () => false)
 
-  useEffect(() => {
-    setHasMounted(true)
-  }, [])
-
-  if (!hasMounted) {
-    return fallback
-  }
-
-  return children
+  return hasMounted ? children : fallback
 }

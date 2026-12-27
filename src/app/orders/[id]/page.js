@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect } from 'react'
 import { useParams } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 import Link from 'next/link'
@@ -14,26 +14,25 @@ export default function OrderDetailsPage() {
   const [order, setOrder] = useState(null)
   const [loading, setLoading] = useState(true)
 
-  const fetchOrder = useCallback(async () => {
-    try {
-      const response = await fetch('/api/orders')
-      if (response.ok) {
-        const orders = await response.json()
-        const foundOrder = orders.find(o => o.id === params.id)
-        setOrder(foundOrder)
-      }
-    } catch (error) {
-      console.error('Error fetching order:', error)
-    } finally {
-      setLoading(false)
-    }
-  }, [params.id])
-
   useEffect(() => {
-    if (session && params.id) {
-      fetchOrder()
+    if (!session || !params.id) return
+
+    const fetchOrder = async () => {
+      try {
+        const response = await fetch('/api/orders')
+        if (response.ok) {
+          const orders = await response.json()
+          const foundOrder = orders.find(o => o.id === params.id)
+          setOrder(foundOrder)
+        }
+      } catch (error) {
+        console.error('Error fetching order:', error)
+      } finally {
+        setLoading(false)
+      }
     }
-  }, [session, params.id, fetchOrder])
+    fetchOrder()
+  }, [session, params.id])
 
   const getStatusIcon = (status) => {
     switch (status) {

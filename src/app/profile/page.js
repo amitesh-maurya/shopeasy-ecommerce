@@ -13,30 +13,30 @@ export default function ProfilePage() {
   })
   const [loading, setLoading] = useState(true)
   useEffect(() => {
-    if (session) {
-      fetchUserStats()
-    }
-  }, [session])
-  const fetchUserStats = async () => {
-    try {
-      const response = await fetch('/api/orders')
-      if (response.ok) {
-        const orders = await response.json()
-        const totalOrders = orders.length
-        const totalSpent = orders.reduce((sum, order) => sum + order.total, 0)
-        const recentOrders = orders.slice(0, 3)
-        setUserStats({
-          totalOrders,
-          totalSpent,
-          recentOrders
-        })
+    if (!session) return
+
+    const fetchUserStats = async () => {
+      try {
+        const response = await fetch('/api/orders')
+        if (response.ok) {
+          const orders = await response.json()
+          const totalOrders = orders.length
+          const totalSpent = orders.reduce((sum, order) => sum + order.total, 0)
+          const recentOrders = orders.slice(0, 3)
+          setUserStats({
+            totalOrders,
+            totalSpent,
+            recentOrders
+          })
+        }
+      } catch (error) {
+        console.error('Error fetching user stats:', error)
+      } finally {
+        setLoading(false)
       }
-    } catch (error) {
-      console.error('Error fetching user stats:', error)
-    } finally {
-      setLoading(false)
     }
-  }
+    fetchUserStats()
+  }, [session])
   if (!session) {
     return (
       <div className="min-h-screen bg-gray-50">

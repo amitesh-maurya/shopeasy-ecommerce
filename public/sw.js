@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shopeasy-v1.0.0';
+const CACHE_NAME = 'shopeasy-v1.1.0';
 const STATIC_CACHE_URLS = [
   '/',
   '/products',
@@ -11,12 +11,6 @@ const STATIC_CACHE_URLS = [
   '/icon.svg',
   '/favicon.svg',
   '/manifest.json'
-];
-
-const API_CACHE_URLS = [
-  '/api/products',
-  '/api/categories',
-  '/api/auth/session'
 ];
 
 // Install event - cache static assets
@@ -65,7 +59,12 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
-  // Handle different types of requests
+  // API responses are per-user (session, cart, orders), so they are never
+  // cached or served from cache.
+  if (url.pathname.startsWith('/api/')) {
+    return;
+  }
+
   if (request.method === 'GET') {
     event.respondWith(
       caches.match(request)
@@ -86,9 +85,7 @@ self.addEventListener('fetch', (event) => {
               // Clone the response
               const responseToCache = response.clone();
 
-              // Cache API responses and static assets
               if (
-                url.pathname.startsWith('/api/') ||
                 STATIC_CACHE_URLS.includes(url.pathname) ||
                 url.pathname.match(/\.(js|css|png|jpg|jpeg|gif|svg|ico|woff|woff2)$/)
               ) {

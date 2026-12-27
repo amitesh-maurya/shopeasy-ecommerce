@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { denyUnlessAdmin } from '@/lib/admin'
+import { parseCategory } from '@/lib/validation'
 
 // GET /api/categories - Get all categories
 export async function GET() {
@@ -26,23 +28,15 @@ export async function GET() {
 // POST /api/categories - Create a new category (admin only)
 export async function POST(request) {
   try {
-    const body = await request.json()
-    const { name, description, image } = body
+    const denied = await denyUnlessAdmin()
+    if (denied) return denied
 
-    if (!name) {
-      return NextResponse.json(
-        { error: 'Category name is required' },
-        { status: 400 }
-      )
+    const { data, error } = parseCategory(await request.json().catch(() => null))
+    if (error) {
+      return NextResponse.json({ error }, { status: 400 })
     }
 
-    const category = await prisma.category.create({
-      data: {
-        name,
-        description,
-        image
-      }
-    })
+    const category = await prisma.category.create({ data })
 
     return NextResponse.json(category, { status: 201 })
   } catch (error) {

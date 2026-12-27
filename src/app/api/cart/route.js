@@ -1,12 +1,14 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { prisma } from '@/lib/prisma'
+import { authOptions } from '@/lib/authOptions'
+import { discountedPrice, isObjectId, parseQuantity } from '@/lib/validation'
 
 // GET /api/cart - Get user's cart items
 export async function GET(request) {
   try {
-    const session = await getServerSession()
-    
+    const session = await getServerSession(authOptions)
+
     if (!session?.user?.email) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
@@ -28,26 +30,15 @@ export async function GET(request) {
       }
     })
 
-    // Parse product images and calculate totals
-    const formattedItems = cartItems.map(item => ({
-      ...item,
-      product: {
-        ...item.product,
-        images: JSON.parse(item.product.images || '[]')
-      }
-    }))
-
-    const subtotal = formattedItems.reduce((total, item) => {
-      const price = item.product.discount > 0 
-        ? item.product.price - (item.product.price * item.product.discount / 100)
-        : item.product.price
-      return total + (price * item.quantity)
-    }, 0)
+    const subtotal = cartItems.reduce(
+      (total, item) => total + discountedPrice(item.product) * item.quantity,
+      0
+    )
 
     return NextResponse.json({
-      items: formattedItems,
+      items: cartItems,
       subtotal,
-      itemCount: formattedItems.reduce((count, item) => count + item.quantity, 0)
+      itemCount: cartItems.reduce((count, item) => count + item.quantity, 0)
     })
   } catch (error) {
     console.error('Error fetching cart:', error)
@@ -58,8 +49,8 @@ export async function GET(request) {
 // POST /api/cart - Add item to cart
 export async function POST(request) {
   try {
-    const session = await getServerSession()
-    
+    const session = await getServerSession(authOptions)
+
     if (!session?.user?.email) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
@@ -72,13 +63,17 @@ export async function POST(request) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 })
     }
 
-    const { productId, quantity = 1 } = await request.json()
+    const body = await request.json().catch(() => null)
+    const productId = body?.productId
+    const quantity = parseQuantity(body?.quantity ?? 1)
 
-    if (!productId) {
+    if (!isObjectId(productId)) {
       return NextResponse.json({ error: 'Product ID is required' }, { status: 400 })
     }
+    if (quantity === null) {
+      return NextResponse.json({ error: 'Quantity must be a whole number from 1 to 99' }, { status: 400 })
+    }
 
-    // Check if product exists and has stock
     const product = await prisma.product.findUnique({
       where: { id: productId }
     })
@@ -91,7 +86,6 @@ export async function POST(request) {
       return NextResponse.json({ error: 'Insufficient stock' }, { status: 400 })
     }
 
-    // Check if item already exists in cart
     const existingItem = await prisma.cartItem.findUnique({
       where: {
         userId_productId: {
@@ -103,7 +97,6 @@ export async function POST(request) {
 
     let cartItem
     if (existingItem) {
-      // Update quantity
       const newQuantity = existingItem.quantity + quantity
       if (newQuantity > product.stock) {
         return NextResponse.json({ error: 'Insufficient stock' }, { status: 400 })
@@ -115,7 +108,6 @@ export async function POST(request) {
         include: { product: true }
       })
     } else {
-      // Create new cart item
       cartItem = await prisma.cartItem.create({
         data: {
           userId: user.id,

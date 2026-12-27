@@ -1,6 +1,44 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import { Facebook, Twitter, Instagram, Mail } from 'lucide-react'
+import { Mail } from 'lucide-react'
+
+// lucide-react 1.x no longer ships brand icons, so the three used here are inlined.
+function BrandIcon({ children }) {
+  return (
+    <svg
+      className="h-5 w-5"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {children}
+    </svg>
+  )
+}
+
+const Facebook = () => (
+  <BrandIcon>
+    <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+  </BrandIcon>
+)
+
+const Twitter = () => (
+  <BrandIcon>
+    <path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z" />
+  </BrandIcon>
+)
+
+const Instagram = () => (
+  <BrandIcon>
+    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+  </BrandIcon>
+)
 
 export default function Footer() {
   return (
@@ -25,13 +63,13 @@ export default function Footer() {
             </p>
             <div className="flex space-x-4">
               <a href="#" className="text-gray-400 hover:text-indigo-400 transition-colors">
-                <Facebook className="h-5 w-5" />
+                <Facebook />
               </a>
               <a href="#" className="text-gray-400 hover:text-indigo-400 transition-colors">
-                <Twitter className="h-5 w-5" />
+                <Twitter />
               </a>
               <a href="#" className="text-gray-400 hover:text-indigo-400 transition-colors">
-                <Instagram className="h-5 w-5" />
+                <Instagram />
               </a>
             </div>
           </div>
@@ -91,18 +129,19 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Demo Account Info for Recruiters */}
+        {process.env.NEXT_PUBLIC_DEMO_EMAIL && process.env.NEXT_PUBLIC_DEMO_PASSWORD && (
         <div className="border-t border-gray-800 mt-8 pt-8">
           <div className="bg-gray-800 rounded-lg p-4">
             <h4 className="text-lg font-semibold mb-2 text-indigo-400">For Recruiters & Demo</h4>
             <p className="text-gray-300 text-sm mb-2">
-              Demo account for testing: <strong>demo@amiteshmaurya.com</strong> / <strong>password</strong>
+              Demo account for testing: <strong>{process.env.NEXT_PUBLIC_DEMO_EMAIL}</strong> / <strong>{process.env.NEXT_PUBLIC_DEMO_PASSWORD}</strong>
             </p>
             <p className="text-gray-400 text-xs">
-              This is a fully functional ecommerce application built with Next.js, Prisma, and NextAuth.js
+              This is a demo store built with Next.js, Prisma, and NextAuth.js
             </p>
           </div>
         </div>
+        )}
 
         {/* Contact Info */}
         <div className="border-t border-gray-800 mt-8 pt-8">
