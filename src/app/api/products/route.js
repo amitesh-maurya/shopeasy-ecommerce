@@ -1,16 +1,22 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { denyUnlessAdmin } from '@/lib/admin'
+import { isObjectId, parsePositiveInt, parseProduct } from '@/lib/validation'
 
 // GET /api/products - Get all products with optional filtering
 export async function GET(request) {
   try {
     const { searchParams } = new URL(request.url)
-    const page = parseInt(searchParams.get('page') || '1')
-    const limit = parseInt(searchParams.get('limit') || '12')
+    const page = parsePositiveInt(searchParams.get('page'), 1, 10000)
+    const limit = parsePositiveInt(searchParams.get('limit'), 12, 50)
     const category = searchParams.get('category')
-    const search = searchParams.get('search')
+    const search = searchParams.get('search')?.slice(0, 100)
     const featured = searchParams.get('featured') === 'true'
-    
+
+    if (category && !isObjectId(category)) {
+      return NextResponse.json({ error: 'Invalid category' }, { status: 400 })
+    }
+
     const skip = (page - 1) * limit
 
     const where = {
@@ -63,41 +69,16 @@ export async function GET(request) {
 // POST /api/products - Create a new product (admin only)
 export async function POST(request) {
   try {
-    const body = await request.json()
-    const {
-      name,
-      description,
-      price,
-      discount = 0,
-      stock,
-      images,
-      categoryId,
-      featured = false
-    } = body
+    const denied = await denyUnlessAdmin()
+    if (denied) return denied
 
-    // Validate required fields
-    if (!name || !description || !price || !categoryId) {
-      return NextResponse.json(
-        { error: 'Missing required fields' },
-        { status: 400 }
-      )
+    const { data, error } = parseProduct(await request.json().catch(() => null))
+    if (error) {
+      return NextResponse.json({ error }, { status: 400 })
     }
 
-    // Convert images array to JSON string for MongoDB
-    const imagesJson = JSON.stringify(images || [])
-
     const product = await prisma.product.create({
-      data: {
-        name,
-        description,
-        price: parseFloat(price),
-        discount: parseFloat(discount),
-        stock: parseInt(stock) || 0,
-        images: imagesJson,
-        categoryId,
-        featured,
-        active: true
-      },
+      data,
       include: {
         category: true
       }

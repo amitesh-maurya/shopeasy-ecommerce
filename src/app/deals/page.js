@@ -11,25 +11,24 @@ export default function DealsPage() {
   const [activeTab, setActiveTab] = useState('all')
 
   useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const response = await fetch('/api/products')
+        if (response.ok) {
+          const data = await response.json()
+          setProducts(Array.isArray(data) ? data : [])
+        } else {
+          setProducts([])
+        }
+      } catch (error) {
+        console.error('Error fetching products:', error)
+        setProducts([])
+      } finally {
+        setLoading(false)
+      }
+    }
     fetchProducts()
   }, [])
-
-  const fetchProducts = async () => {
-    try {
-      const response = await fetch('/api/products')
-      if (response.ok) {
-        const data = await response.json()
-        setProducts(Array.isArray(data) ? data : [])
-      } else {
-        setProducts([])
-      }
-    } catch (error) {
-      console.error('Error fetching products:', error)
-      setProducts([])
-    } finally {
-      setLoading(false)
-    }
-  }
 
   // Simulate special deals by adding sale prices to some products
   const dealsProducts = Array.isArray(products) ? products.map(product => {

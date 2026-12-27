@@ -3,8 +3,10 @@
 import { signIn, getProviders } from 'next-auth/react'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 
 export default function SignIn() {
+  const router = useRouter()
   const [providers, setProviders] = useState(null)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -34,7 +36,8 @@ export default function SignIn() {
       if (result?.error) {
         setError('Invalid email or password')
       } else {
-        window.location.href = '/'
+        router.push('/')
+        router.refresh()
       }
     } catch (error) {
       setError('Something went wrong. Please try again.')
@@ -43,9 +46,12 @@ export default function SignIn() {
     }
   }
 
+  const demoEmail = process.env.NEXT_PUBLIC_DEMO_EMAIL
+  const demoPassword = process.env.NEXT_PUBLIC_DEMO_PASSWORD
+
   const fillDemoCredentials = () => {
-    setEmail('demo@amiteshmaurya.com')
-    setPassword('password')
+    setEmail(demoEmail)
+    setPassword(demoPassword)
   }
 
   return (
@@ -60,7 +66,7 @@ export default function SignIn() {
           </p>
         </div>
 
-        {/* Demo Login Notice */}
+        {demoEmail && demoPassword && (
         <div className="bg-blue-50 border border-blue-200 rounded-md p-4">
           <div className="flex">
             <div className="flex-shrink-0">
@@ -86,6 +92,7 @@ export default function SignIn() {
             </div>
           </div>
         </div>
+        )}
 
         {/* Credentials Form */}
         <form className="mt-8 space-y-6" onSubmit={handleCredentialsSignIn}>

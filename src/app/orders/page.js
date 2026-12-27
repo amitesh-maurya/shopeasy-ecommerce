@@ -13,24 +13,23 @@ export default function OrdersPage() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    if (session) {
-      fetchOrders()
-    }
-  }, [session])
+    if (!session) return
 
-  const fetchOrders = async () => {
-    try {
-      const response = await fetch('/api/orders')
-      if (response.ok) {
-        const data = await response.json()
-        setOrders(data)
+    const fetchOrders = async () => {
+      try {
+        const response = await fetch('/api/orders')
+        if (response.ok) {
+          const data = await response.json()
+          setOrders(data)
+        }
+      } catch (error) {
+        console.error('Error fetching orders:', error)
+      } finally {
+        setLoading(false)
       }
-    } catch (error) {
-      console.error('Error fetching orders:', error)
-    } finally {
-      setLoading(false)
     }
-  }
+    fetchOrders()
+  }, [session])
 
   const getStatusIcon = (status) => {
     switch (status) {

@@ -21,9 +21,8 @@ export default function PWAInstallPrompt() {
         })
     }
 
-    // Check if app is already installed
+    // Already installed: the browser will not fire beforeinstallprompt, so there is nothing to listen for.
     if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
-      setIsInstalled(true)
       return
     }
 

@@ -1,11 +1,13 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { denyUnlessAdmin } from '@/lib/admin'
+import { isObjectId, parseProduct } from '@/lib/validation'
 
 // GET /api/products/[id] - Get a single product by ID
 export async function GET(request, { params }) {
-  const { id } = params
+  const { id } = await params
 
-  // Comprehensive sample products matching all categories
+  // Built-in demo products, served without a database lookup.
   const sampleProducts = {
     // Electronics Category
     'elec-1': {
@@ -275,39 +277,33 @@ export async function GET(request, { params }) {
     }
   }
 
-  // Check if product exists in sample data first
-  if (sampleProducts[id]) {
+  if (Object.hasOwn(sampleProducts, id)) {
     return NextResponse.json(sampleProducts[id])
   }
 
-  // Fallback to database if not in sample data
-  try {
-    const product = await prisma.product.findUnique({
-      where: { id },
-      include: {
-        category: true,
-        reviews: {
-          include: {
-            user: {
-              select: { name: true, image: true }
-            }
-          },
-          orderBy: { createdAt: 'desc' }
+  if (isObjectId(id)) {
+    try {
+      const product = await prisma.product.findUnique({
+        where: { id },
+        include: {
+          category: true,
+          reviews: {
+            include: {
+              user: {
+                select: { name: true, image: true }
+              }
+            },
+            orderBy: { createdAt: 'desc' }
+          }
         }
-      }
-    })
+      })
 
-    if (product) {
-      // Parse images from JSON string
-      const productWithImages = {
-        ...product,
-        images: JSON.parse(product.images || '[]')
+      if (product) {
+        return NextResponse.json(product)
       }
-      return NextResponse.json(productWithImages)
+    } catch (error) {
+      console.error('Database error:', error)
     }
-  } catch (error) {
-    console.error('Database error:', error)
-    // Continue to 404 response below
   }
 
   return NextResponse.json(
@@ -319,36 +315,22 @@ export async function GET(request, { params }) {
 // PUT /api/products/[id] - Update a product (admin only)
 export async function PUT(request, { params }) {
   try {
-    const { id } = params
-    const body = await request.json()
-    const {
-      name,
-      description,
-      price,
-      discount,
-      stock,
-      images,
-      categoryId,
-      featured,
-      active
-    } = body
+    const denied = await denyUnlessAdmin()
+    if (denied) return denied
 
-    // Convert images array to JSON string if provided
-    const updateData = {
-      ...(name && { name }),
-      ...(description && { description }),
-      ...(price !== undefined && { price: parseFloat(price) }),
-      ...(discount !== undefined && { discount: parseFloat(discount) }),
-      ...(stock !== undefined && { stock: parseInt(stock) }),
-      ...(images && { images: JSON.stringify(images) }),
-      ...(categoryId && { categoryId }),
-      ...(featured !== undefined && { featured }),
-      ...(active !== undefined && { active })
+    const { id } = await params
+    if (!isObjectId(id)) {
+      return NextResponse.json({ error: 'Product not found' }, { status: 404 })
+    }
+
+    const { data, error } = parseProduct(await request.json().catch(() => null), { partial: true })
+    if (error) {
+      return NextResponse.json({ error }, { status: 400 })
     }
 
     const product = await prisma.product.update({
       where: { id },
-      data: updateData,
+      data,
       include: {
         category: true
       }
@@ -367,7 +349,13 @@ export async function PUT(request, { params }) {
 // DELETE /api/products/[id] - Delete a product (admin only)
 export async function DELETE(request, { params }) {
   try {
-    const { id } = params
+    const denied = await denyUnlessAdmin()
+    if (denied) return denied
+
+    const { id } = await params
+    if (!isObjectId(id)) {
+      return NextResponse.json({ error: 'Product not found' }, { status: 404 })
+    }
 
     await prisma.product.delete({
       where: { id }

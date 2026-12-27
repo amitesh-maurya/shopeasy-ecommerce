@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
 import ProductCard from '@/components/ProductCard'
 import { 
@@ -20,272 +20,277 @@ export default function ProductsPage() {
   const [sortBy, setSortBy] = useState('name')
   const [priceRange, setPriceRange] = useState([0, 5000])
   const [showFilters, setShowFilters] = useState(false)
-  const [filteredProducts, setFilteredProducts] = useState([])
 
-  const fetchProducts = useCallback(async () => {
-    setLoading(true)
-    try {
-      // Comprehensive sample products matching categories page
-      const sampleProducts = [
-        // Electronics Category
-        {
-          id: 'elec-1',
-          name: 'iPhone 15 Pro Max 256GB',
-          description: 'Latest iPhone 15 Pro Max with A17 Pro chip, titanium design, 48MP camera system with 5x telephoto zoom.',
-          price: 1199.99,
-          discount: 5,
-          stock: 25,
-          images: ['https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=600&h=800&fit=crop'],
-          category: { id: 'electronics', name: 'Electronics' },
-          categoryId: 'electronics',
-          featured: true,
-          active: true,
-          reviews: [
-            { id: 1, rating: 5, comment: 'Amazing camera quality!', user: { name: 'John Doe' } },
-            { id: 2, rating: 5, comment: 'Best iPhone ever made.', user: { name: 'Jane Smith' } }
-          ]
-        },
-        {
-          id: 'elec-2',
-          name: 'Samsung Galaxy S24 Ultra',
-          description: 'Premium Android smartphone with S Pen, 200MP camera, AI-enhanced photography, 6.8-inch Dynamic AMOLED display.',
-          price: 1299.99,
-          discount: 8,
-          stock: 18,
-          images: ['https://images.unsplash.com/photo-1610792516775-7004d8b62509?w=600&h=800&fit=crop'],
-          category: { id: 'electronics', name: 'Electronics' },
-          categoryId: 'electronics',
-          featured: true,
-          active: true,
-          reviews: [
-            { id: 1, rating: 5, comment: 'S Pen is incredibly useful.', user: { name: 'Mike Johnson' } },
-            { id: 2, rating: 5, comment: 'Camera quality is outstanding.', user: { name: 'Sarah Wilson' } }
-          ]
-        },
-        {
-          id: 'elec-3',
-          name: 'Sony WH-1000XM5 Headphones',
-          description: 'Industry-leading noise canceling headphones with superior sound quality and 30-hour battery life.',
-          price: 399.99,
-          discount: 15,
-          stock: 35,
-          images: ['https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&h=800&fit=crop'],
-          category: { id: 'electronics', name: 'Electronics' },
-          categoryId: 'electronics',
-          featured: false,
-          active: true,
-          reviews: [
-            { id: 1, rating: 5, comment: 'Best noise cancellation ever.', user: { name: 'David Kim' } },
-            { id: 2, rating: 4, comment: 'Great sound quality.', user: { name: 'Lisa Park' } }
-          ]
-        },
-        {
-          id: 'elec-4',
-          name: 'iPad Pro 12.9-inch M2',
-          description: 'The most advanced iPad Pro ever with M2 chip and Liquid Retina XDR display. Perfect for professionals.',
-          price: 1099.99,
-          discount: 7,
-          stock: 20,
-          images: ['https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=600&h=800&fit=crop'],
-          category: { id: 'electronics', name: 'Electronics' },
-          categoryId: 'electronics',
-          featured: true,
-          active: true,
-          reviews: [
-            { id: 1, rating: 5, comment: 'Perfect for digital art.', user: { name: 'Sophie Chen' } },
-            { id: 2, rating: 5, comment: 'Display quality is stunning.', user: { name: 'James Wilson' } }
-          ]
-        },
-        // Computers Category
-        {
-          id: 'comp-1',
-          name: 'MacBook Pro 14-inch M3',
-          description: 'Powerful laptop with M3 Pro chip, 18GB unified memory, 512GB SSD storage, 14-inch Liquid Retina XDR display.',
-          price: 1999.99,
-          discount: 3,
-          stock: 12,
-          images: ['https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=600&h=800&fit=crop'],
-          category: { id: 'computers', name: 'Computers & Laptops' },
-          categoryId: 'computers',
-          featured: true,
-          active: true,
-          reviews: [
-            { id: 1, rating: 5, comment: 'Incredible performance!', user: { name: 'Alex Chen' } },
-            { id: 2, rating: 5, comment: 'Perfect for video editing.', user: { name: 'Emma Davis' } }
-          ]
-        },
-        {
-          id: 'comp-2',
-          name: 'Dell XPS 13 Plus',
-          description: 'Ultra-thin laptop with 13th Gen Intel processors and stunning InfinityEdge display. Perfect for productivity.',
-          price: 1299.99,
-          discount: 10,
-          stock: 15,
-          images: ['https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=600&h=800&fit=crop'],
-          category: { id: 'computers', name: 'Computers & Laptops' },
-          categoryId: 'computers',
-          featured: false,
-          active: true,
-          reviews: [
-            { id: 1, rating: 4, comment: 'Great build quality.', user: { name: 'Robert Taylor' } },
-            { id: 2, rating: 5, comment: 'Excellent performance.', user: { name: 'Maria Garcia' } }
-          ]
-        },
-        // Gaming Category
-        {
-          id: 'game-1',
-          name: 'PlayStation 5 Console',
-          description: 'Next-generation gaming console with custom SSD for lightning-fast loading, 3D audio technology, DualSense controller.',
-          price: 499.99,
-          discount: 0,
-          stock: 8,
-          images: ['https://images.unsplash.com/photo-1606813907291-d86efa9b94db?w=600&h=800&fit=crop'],
-          category: { id: 'gaming', name: 'Gaming' },
-          categoryId: 'gaming',
-          featured: true,
-          active: true,
-          reviews: [
-            { id: 1, rating: 5, comment: 'Amazing gaming experience!', user: { name: 'Pro Gamer' } },
-            { id: 2, rating: 5, comment: 'Lightning fast loading.', user: { name: 'Gaming Enthusiast' } }
-          ]
-        },
-        {
-          id: 'game-2',
-          name: 'Gaming Mechanical Keyboard RGB',
-          description: 'Professional gaming mechanical keyboard with RGB backlighting, cherry MX switches, and programmable keys.',
-          price: 159.99,
-          discount: 20,
-          stock: 25,
-          images: ['https://images.unsplash.com/photo-1541140532154-b024d705b90a?w=600&h=800&fit=crop'],
-          category: { id: 'gaming', name: 'Gaming' },
-          categoryId: 'gaming',
-          featured: false,
-          active: true,
-          reviews: [
-            { id: 1, rating: 5, comment: 'Perfect for competitive gaming.', user: { name: 'Esports Player' } },
-            { id: 2, rating: 4, comment: 'Great tactile feedback.', user: { name: 'PC Builder' } }
-          ]
-        },
-        // Fashion Category
-        {
-          id: 'cloth-1',
-          name: 'Designer Denim Jeans',
-          description: 'Premium quality denim jeans with modern fit and classic styling. Durable and comfortable for all-day wear.',
-          price: 89.99,
-          discount: 15,
-          stock: 30,
-          images: ['https://images.unsplash.com/photo-1542272604-787c3835535d?w=600&h=800&fit=crop'],
-          category: { id: 'clothing', name: 'Fashion & Clothing' },
-          categoryId: 'clothing',
-          featured: true,
-          active: true,
-          reviews: [
-            { id: 1, rating: 5, comment: 'Perfect fit and style.', user: { name: 'Rachel Green' } },
-            { id: 2, rating: 4, comment: 'Good quality denim.', user: { name: 'Mark Thompson' } }
-          ]
-        },
-        {
-          id: 'cloth-2',
-          name: 'Athletic Running Shoes',
-          description: 'High-performance running shoes with advanced cushioning and breathable mesh upper. Perfect for athletes.',
-          price: 129.99,
-          discount: 12,
-          stock: 40,
-          images: ['https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&h=800&fit=crop'],
-          category: { id: 'clothing', name: 'Fashion & Clothing' },
-          categoryId: 'clothing',
-          featured: false,
-          active: true,
-          reviews: [
-            { id: 1, rating: 5, comment: 'Great for long runs.', user: { name: 'Kevin Runner' } },
-            { id: 2, rating: 4, comment: 'Comfortable and durable.', user: { name: 'Sarah Fitness' } }
-          ]
-        },
-        // Home Category
-        {
-          id: 'home-1',
-          name: 'Modern Coffee Table',
-          description: 'Sleek and modern coffee table with tempered glass top and wooden legs. Perfect centerpiece for your living room.',
-          price: 299.99,
-          discount: 18,
-          stock: 15,
-          images: ['https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=600&h=800&fit=crop'],
-          category: { id: 'home', name: 'Home & Garden' },
-          categoryId: 'home',
-          featured: true,
-          active: true,
-          reviews: [
-            { id: 1, rating: 5, comment: 'Beautiful design and quality.', user: { name: 'Interior Designer' } },
-            { id: 2, rating: 4, comment: 'Perfect for modern homes.', user: { name: 'Home Owner' } }
-          ]
-        },
-        {
-          id: 'home-2',
-          name: 'Aromatherapy Essential Oil Diffuser',
-          description: 'Ultrasonic essential oil diffuser with color-changing LED lights and multiple timer settings. Creates a relaxing atmosphere.',
-          price: 59.99,
-          discount: 25,
-          stock: 35,
-          images: ['https://images.unsplash.com/photo-1583184082049-7a4b0e6195f3?w=600&h=800&fit=crop'],
-          category: { id: 'home', name: 'Home & Garden' },
-          categoryId: 'home',
-          featured: false,
-          active: true,
-          reviews: [
-            { id: 1, rating: 5, comment: 'Very relaxing and quiet.', user: { name: 'Wellness Guru' } },
-            { id: 2, rating: 4, comment: 'Great for meditation.', user: { name: 'Zen Master' } }
-          ]
-        }
-      ]
-
-      setProducts(sampleProducts)
-      
-      // Try to fetch additional products from API
+  useEffect(() => {
+    const fetchProducts = async () => {
+      setLoading(true)
       try {
-        const params = new URLSearchParams({
-          page: currentPage.toString(),
-          limit: '20'
-        })
+        // Comprehensive sample products matching categories page
+        const sampleProducts = [
+          // Electronics Category
+          {
+            id: 'elec-1',
+            name: 'iPhone 15 Pro Max 256GB',
+            description: 'Latest iPhone 15 Pro Max with A17 Pro chip, titanium design, 48MP camera system with 5x telephoto zoom.',
+            price: 1199.99,
+            discount: 5,
+            stock: 25,
+            images: ['https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=600&h=800&fit=crop'],
+            category: { id: 'electronics', name: 'Electronics' },
+            categoryId: 'electronics',
+            featured: true,
+            active: true,
+            reviews: [
+              { id: 1, rating: 5, comment: 'Amazing camera quality!', user: { name: 'John Doe' } },
+              { id: 2, rating: 5, comment: 'Best iPhone ever made.', user: { name: 'Jane Smith' } }
+            ]
+          },
+          {
+            id: 'elec-2',
+            name: 'Samsung Galaxy S24 Ultra',
+            description: 'Premium Android smartphone with S Pen, 200MP camera, AI-enhanced photography, 6.8-inch Dynamic AMOLED display.',
+            price: 1299.99,
+            discount: 8,
+            stock: 18,
+            images: ['https://images.unsplash.com/photo-1610792516775-7004d8b62509?w=600&h=800&fit=crop'],
+            category: { id: 'electronics', name: 'Electronics' },
+            categoryId: 'electronics',
+            featured: true,
+            active: true,
+            reviews: [
+              { id: 1, rating: 5, comment: 'S Pen is incredibly useful.', user: { name: 'Mike Johnson' } },
+              { id: 2, rating: 5, comment: 'Camera quality is outstanding.', user: { name: 'Sarah Wilson' } }
+            ]
+          },
+          {
+            id: 'elec-3',
+            name: 'Sony WH-1000XM5 Headphones',
+            description: 'Industry-leading noise canceling headphones with superior sound quality and 30-hour battery life.',
+            price: 399.99,
+            discount: 15,
+            stock: 35,
+            images: ['https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&h=800&fit=crop'],
+            category: { id: 'electronics', name: 'Electronics' },
+            categoryId: 'electronics',
+            featured: false,
+            active: true,
+            reviews: [
+              { id: 1, rating: 5, comment: 'Best noise cancellation ever.', user: { name: 'David Kim' } },
+              { id: 2, rating: 4, comment: 'Great sound quality.', user: { name: 'Lisa Park' } }
+            ]
+          },
+          {
+            id: 'elec-4',
+            name: 'iPad Pro 12.9-inch M2',
+            description: 'The most advanced iPad Pro ever with M2 chip and Liquid Retina XDR display. Perfect for professionals.',
+            price: 1099.99,
+            discount: 7,
+            stock: 20,
+            images: ['https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=600&h=800&fit=crop'],
+            category: { id: 'electronics', name: 'Electronics' },
+            categoryId: 'electronics',
+            featured: true,
+            active: true,
+            reviews: [
+              { id: 1, rating: 5, comment: 'Perfect for digital art.', user: { name: 'Sophie Chen' } },
+              { id: 2, rating: 5, comment: 'Display quality is stunning.', user: { name: 'James Wilson' } }
+            ]
+          },
+          // Computers Category
+          {
+            id: 'comp-1',
+            name: 'MacBook Pro 14-inch M3',
+            description: 'Powerful laptop with M3 Pro chip, 18GB unified memory, 512GB SSD storage, 14-inch Liquid Retina XDR display.',
+            price: 1999.99,
+            discount: 3,
+            stock: 12,
+            images: ['https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=600&h=800&fit=crop'],
+            category: { id: 'computers', name: 'Computers & Laptops' },
+            categoryId: 'computers',
+            featured: true,
+            active: true,
+            reviews: [
+              { id: 1, rating: 5, comment: 'Incredible performance!', user: { name: 'Alex Chen' } },
+              { id: 2, rating: 5, comment: 'Perfect for video editing.', user: { name: 'Emma Davis' } }
+            ]
+          },
+          {
+            id: 'comp-2',
+            name: 'Dell XPS 13 Plus',
+            description: 'Ultra-thin laptop with 13th Gen Intel processors and stunning InfinityEdge display. Perfect for productivity.',
+            price: 1299.99,
+            discount: 10,
+            stock: 15,
+            images: ['https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=600&h=800&fit=crop'],
+            category: { id: 'computers', name: 'Computers & Laptops' },
+            categoryId: 'computers',
+            featured: false,
+            active: true,
+            reviews: [
+              { id: 1, rating: 4, comment: 'Great build quality.', user: { name: 'Robert Taylor' } },
+              { id: 2, rating: 5, comment: 'Excellent performance.', user: { name: 'Maria Garcia' } }
+            ]
+          },
+          // Gaming Category
+          {
+            id: 'game-1',
+            name: 'PlayStation 5 Console',
+            description: 'Next-generation gaming console with custom SSD for lightning-fast loading, 3D audio technology, DualSense controller.',
+            price: 499.99,
+            discount: 0,
+            stock: 8,
+            images: ['https://images.unsplash.com/photo-1606813907291-d86efa9b94db?w=600&h=800&fit=crop'],
+            category: { id: 'gaming', name: 'Gaming' },
+            categoryId: 'gaming',
+            featured: true,
+            active: true,
+            reviews: [
+              { id: 1, rating: 5, comment: 'Amazing gaming experience!', user: { name: 'Pro Gamer' } },
+              { id: 2, rating: 5, comment: 'Lightning fast loading.', user: { name: 'Gaming Enthusiast' } }
+            ]
+          },
+          {
+            id: 'game-2',
+            name: 'Gaming Mechanical Keyboard RGB',
+            description: 'Professional gaming mechanical keyboard with RGB backlighting, cherry MX switches, and programmable keys.',
+            price: 159.99,
+            discount: 20,
+            stock: 25,
+            images: ['https://images.unsplash.com/photo-1541140532154-b024d705b90a?w=600&h=800&fit=crop'],
+            category: { id: 'gaming', name: 'Gaming' },
+            categoryId: 'gaming',
+            featured: false,
+            active: true,
+            reviews: [
+              { id: 1, rating: 5, comment: 'Perfect for competitive gaming.', user: { name: 'Esports Player' } },
+              { id: 2, rating: 4, comment: 'Great tactile feedback.', user: { name: 'PC Builder' } }
+            ]
+          },
+          // Fashion Category
+          {
+            id: 'cloth-1',
+            name: 'Designer Denim Jeans',
+            description: 'Premium quality denim jeans with modern fit and classic styling. Durable and comfortable for all-day wear.',
+            price: 89.99,
+            discount: 15,
+            stock: 30,
+            images: ['https://images.unsplash.com/photo-1542272604-787c3835535d?w=600&h=800&fit=crop'],
+            category: { id: 'clothing', name: 'Fashion & Clothing' },
+            categoryId: 'clothing',
+            featured: true,
+            active: true,
+            reviews: [
+              { id: 1, rating: 5, comment: 'Perfect fit and style.', user: { name: 'Rachel Green' } },
+              { id: 2, rating: 4, comment: 'Good quality denim.', user: { name: 'Mark Thompson' } }
+            ]
+          },
+          {
+            id: 'cloth-2',
+            name: 'Athletic Running Shoes',
+            description: 'High-performance running shoes with advanced cushioning and breathable mesh upper. Perfect for athletes.',
+            price: 129.99,
+            discount: 12,
+            stock: 40,
+            images: ['https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&h=800&fit=crop'],
+            category: { id: 'clothing', name: 'Fashion & Clothing' },
+            categoryId: 'clothing',
+            featured: false,
+            active: true,
+            reviews: [
+              { id: 1, rating: 5, comment: 'Great for long runs.', user: { name: 'Kevin Runner' } },
+              { id: 2, rating: 4, comment: 'Comfortable and durable.', user: { name: 'Sarah Fitness' } }
+            ]
+          },
+          // Home Category
+          {
+            id: 'home-1',
+            name: 'Modern Coffee Table',
+            description: 'Sleek and modern coffee table with tempered glass top and wooden legs. Perfect centerpiece for your living room.',
+            price: 299.99,
+            discount: 18,
+            stock: 15,
+            images: ['https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=600&h=800&fit=crop'],
+            category: { id: 'home', name: 'Home & Garden' },
+            categoryId: 'home',
+            featured: true,
+            active: true,
+            reviews: [
+              { id: 1, rating: 5, comment: 'Beautiful design and quality.', user: { name: 'Interior Designer' } },
+              { id: 2, rating: 4, comment: 'Perfect for modern homes.', user: { name: 'Home Owner' } }
+            ]
+          },
+          {
+            id: 'home-2',
+            name: 'Aromatherapy Essential Oil Diffuser',
+            description: 'Ultrasonic essential oil diffuser with color-changing LED lights and multiple timer settings. Creates a relaxing atmosphere.',
+            price: 59.99,
+            discount: 25,
+            stock: 35,
+            images: ['https://images.unsplash.com/photo-1583184082049-7a4b0e6195f3?w=600&h=800&fit=crop'],
+            category: { id: 'home', name: 'Home & Garden' },
+            categoryId: 'home',
+            featured: false,
+            active: true,
+            reviews: [
+              { id: 1, rating: 5, comment: 'Very relaxing and quiet.', user: { name: 'Wellness Guru' } },
+              { id: 2, rating: 4, comment: 'Great for meditation.', user: { name: 'Zen Master' } }
+            ]
+          }
+        ]
 
-        const response = await fetch(`/api/products?${params}`)
-        if (response.ok) {
-          const data = await response.json()
-          const apiProducts = data.products || []
-          
-          // Merge API products with sample products, avoiding duplicates
-          const allProducts = [...sampleProducts]
-          apiProducts.forEach(apiProduct => {
-            if (!allProducts.find(p => p.id === apiProduct.id)) {
-              allProducts.push(apiProduct)
-            }
+        setProducts(sampleProducts)
+      
+        // Try to fetch additional products from API
+        try {
+          const params = new URLSearchParams({
+            page: currentPage.toString(),
+            limit: '20'
           })
-          setProducts(allProducts)
-          setPagination(data.pagination)
+
+          const response = await fetch(`/api/products?${params}`)
+          if (response.ok) {
+            const data = await response.json()
+            const apiProducts = data.products || []
+          
+            // Merge API products with sample products, avoiding duplicates
+            const allProducts = [...sampleProducts]
+            apiProducts.forEach(apiProduct => {
+              if (!allProducts.find(p => p.id === apiProduct.id)) {
+                allProducts.push(apiProduct)
+              }
+            })
+            setProducts(allProducts)
+            setPagination(data.pagination)
+          }
+        } catch (apiError) {
+          console.log('API products fetch failed, using sample products only:', apiError)
         }
-      } catch (apiError) {
-        console.log('API products fetch failed, using sample products only:', apiError)
+      } catch (error) {
+        console.error('Error fetching products:', error)
+      } finally {
+        setLoading(false)
       }
-    } catch (error) {
-      console.error('Error fetching products:', error)
-    } finally {
-      setLoading(false)
     }
+    fetchProducts()
   }, [currentPage])
 
-  const fetchCategories = useCallback(async () => {
-    try {
-      const response = await fetch('/api/categories')
-      if (response.ok) {
-        const data = await response.json()
-        setCategories(data)
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const response = await fetch('/api/categories')
+        if (response.ok) {
+          const data = await response.json()
+          setCategories(data)
+        }
+      } catch (error) {
+        console.error('Error fetching categories:', error)
       }
-    } catch (error) {
-      console.error('Error fetching categories:', error)
     }
+    fetchCategories()
   }, [])
 
   // Enhanced filtering with search, category, and price range
-  const getFilteredProducts = useCallback(() => {
+  const filteredProducts = useMemo(() => {
     let filtered = Array.isArray(products) ? [...products] : []
     
     // Filter by category
@@ -341,18 +346,6 @@ export default function ProductsPage() {
     
     return filtered
   }, [products, selectedCategory, searchTerm, priceRange, sortBy])
-
-  useEffect(() => {
-    setFilteredProducts(getFilteredProducts())
-  }, [getFilteredProducts])
-
-  useEffect(() => {
-    fetchCategories()
-  }, [fetchCategories])
-
-  useEffect(() => {
-    fetchProducts()
-  }, [fetchProducts])
 
   const handleSearch = (e) => {
     e.preventDefault()

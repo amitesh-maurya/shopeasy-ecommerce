@@ -1,12 +1,14 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { prisma } from '@/lib/prisma'
+import { authOptions } from '@/lib/authOptions'
+import { isObjectId, parseQuantity } from '@/lib/validation'
 
 // PUT /api/cart/[id] - Update cart item quantity
 export async function PUT(request, { params }) {
   try {
-    const session = await getServerSession()
-    
+    const session = await getServerSession(authOptions)
+
     if (!session?.user?.email) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
@@ -19,14 +21,17 @@ export async function PUT(request, { params }) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 })
     }
 
-    const { id } = params
-    const { quantity } = await request.json()
+    const { id } = await params
+    const body = await request.json().catch(() => null)
+    const quantity = parseQuantity(body?.quantity)
 
-    if (quantity < 1) {
-      return NextResponse.json({ error: 'Quantity must be at least 1' }, { status: 400 })
+    if (!isObjectId(id)) {
+      return NextResponse.json({ error: 'Cart item not found' }, { status: 404 })
+    }
+    if (quantity === null) {
+      return NextResponse.json({ error: 'Quantity must be a whole number from 1 to 99' }, { status: 400 })
     }
 
-    // Find cart item
     const cartItem = await prisma.cartItem.findFirst({
       where: {
         id: id,
@@ -39,7 +44,6 @@ export async function PUT(request, { params }) {
       return NextResponse.json({ error: 'Cart item not found' }, { status: 404 })
     }
 
-    // Check stock availability
     if (quantity > cartItem.product.stock) {
       return NextResponse.json({ error: 'Insufficient stock' }, { status: 400 })
     }
@@ -64,8 +68,8 @@ export async function PUT(request, { params }) {
 // DELETE /api/cart/[id] - Remove item from cart
 export async function DELETE(request, { params }) {
   try {
-    const session = await getServerSession()
-    
+    const session = await getServerSession(authOptions)
+
     if (!session?.user?.email) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
@@ -78,9 +82,12 @@ export async function DELETE(request, { params }) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 })
     }
 
-    const { id } = params
+    const { id } = await params
+    if (!isObjectId(id)) {
+      return NextResponse.json({ error: 'Cart item not found' }, { status: 404 })
+    }
 
-    // Verify cart item belongs to user
+    // Scoped to the user so one user cannot delete another's item
     const cartItem = await prisma.cartItem.findFirst({
       where: {
         id: id,
